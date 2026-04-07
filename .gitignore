@@ -1,0 +1,17 @@
+# --- Backend (Laravel) ---
+backend/.env
+backend/vendor/
+backend/storage/*.key
+backend/public/storage
+backend/bootstrap/cache/*
+
+# --- Frontend (React) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+
+# --- General ---
+.DS_Store
+.vscode/
+.idea/
