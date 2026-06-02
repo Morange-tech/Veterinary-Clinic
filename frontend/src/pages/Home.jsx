@@ -1,9 +1,9 @@
-import Navbar from "../components/Layout/Navbar";
-import Hero from "../components/Layout/Hero";
-import Features from "../components/Layout/Features";
-import About from "../components/Layout/About";
-import Contact from "../components/Layout/Contact";
-import Footer from "../components/Layout/Footer";
+import Navbar from "../components/layout/Navbar";
+import Hero from "../components/home/Hero";
+import Features from "../components/home/Features";
+import About from "../components/home/About";
+import Contact from "../components/home/Contact";
+import Footer from "../components/layout/Footer";
 
 const Home = () => {
   return (
