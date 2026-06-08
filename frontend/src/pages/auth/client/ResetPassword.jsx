@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router-dom'
-import apiClient from '../../api/apiClient'
+import apiClient from '../../../api/apiClient'
 
 export default function ClientResetPassword() {
   const { token } = useParams()

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Mail, ArrowLeft } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import apiClient from '../../api/apiClient'
+import apiClient from '../../../api/apiClient'
 
 export default function ClientForgotPassword() {
   const [email, setEmail] = useState('')

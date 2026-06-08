@@ -1,31 +1,119 @@
-import { Menu } from "lucide-react";
+import { useState } from "react";
+import { Menu, X, Home, LayoutDashboard, Stethoscope, ShoppingCart, Info, Mail, LogIn } from "lucide-react";
+import { Link } from "react-router-dom";
 
+const navLinks = [
+    { label: "Home", href: "/", icon: Home },
+    { label: "Dashboard", href: "dashboard", icon: LayoutDashboard },
+    { label: "Services", href: "services", icon: Stethoscope },
+    { label: "Shop", href: "shop", icon: ShoppingCart },
+    { label: "About", href: "about", icon: Info },
+    { label: "Contact", href: "contact", icon: Mail },
+  ];
 const Navbar = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
   return (
-    <nav className="bg-emerald-400 fixed top-0 left-0 w-full z-50 shadow-md">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between h-16">
-          <h1 className="text-white text-2xl font-bold">
-            VetCare
-          </h1>
+    <>
+      {/* Main Navbar */}
+      <nav className="bg-linear-to-r from-emerald-500 to-emerald-600 fixed top-0 left-0 w-full z-50 shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 md:h-20">
+            
+            {/* Logo & Brand */}
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-white flex items-center justify-center shadow-md">
+                <Stethoscope className="text-emerald-600 w-5 h-5 md:w-6 md:h-6" />
+              </div>
+              <div className="hidden sm:block">
+                <h1 className="text-white text-xl md:text-2xl font-bold leading-tight">VetCare</h1>
+                <p className="text-emerald-100 text-xs md:text-sm">Pet Care Solutions</p>
+              </div>
+              <h1 className="sm:hidden text-white text-xl font-bold">VetCare</h1>
+            </div>
 
-          <div className="hidden md:flex items-center gap-8 text-white font-medium">
-            <a href="#">Home</a>
-            <a href="#services">Services</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
+            {/* Desktop Navigation */}
+            <div className="hidden lg:flex items-center gap-1">
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-white font-medium text-sm transition-all duration-300 hover:bg-white/20 hover:shadow-md"
+                  >
+                    <Icon size={18} />
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </div>
 
-            <button className="bg-white text-emerald-500 px-5 py-2 rounded-full font-semibold hover:bg-gray-100 transition">
-              Login
+            {/* Desktop Login Button */}
+            <div className="hidden md:flex items-center gap-3">
+              <button className="flex items-center gap-2 bg-white text-emerald-600 px-6 py-2 rounded-full font-semibold hover:bg-emerald-50 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5">
+                <LogIn size={18} />
+                <span>Login</span>
+              </button>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={toggleMobileMenu}
+              className="md:hidden p-2 rounded-lg text-white hover:bg-white/20 transition-all duration-300"
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
             </button>
           </div>
-
-          <button className="md:hidden text-white">
-            <Menu size={28} />
-          </button>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="fixed top-16 left-0 w-full bg-white shadow-xl z-40 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="max-w-7xl mx-auto px-4 py-4 space-y-2">
+            {navLinks.map((link) => {
+              const Icon = link.icon;
+              return (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 font-medium transition-all duration-300 hover:bg-emerald-50 hover:text-emerald-600 active:bg-emerald-100"
+                >
+                  <Icon size={20} />
+                  {link.label}
+                </Link>
+              );
+            })}
+
+            {/* Mobile Login Button */}
+            <div className="pt-4 border-t border-gray-200 mt-4">
+              <button className="w-full flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
+                <LogIn size={20} />
+                <span>Login</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Backdrop for Mobile Menu */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-30 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Spacing to prevent content overlap */}
+      <div className="h-1 md:h-5" />
+    </>
   );
 };
 

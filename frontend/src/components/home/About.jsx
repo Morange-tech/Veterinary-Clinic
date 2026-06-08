@@ -4,7 +4,7 @@ const About = () => {
       id="about"
       className="max-w-6xl mx-auto px-6 py-24"
     >
-      <div className="bg-gradient-to-br from-white to-emerald-50 rounded-3xl shadow-lg p-12 border-l-8 border-emerald-400 hover:-translate-y-2 transition">
+      <div className="bg-linear-to-br from-white to-emerald-50 rounded-3xl shadow-lg p-12 border-l-8 border-emerald-400 hover:-translate-y-2 transition">
         <h2 className="text-4xl font-bold text-emerald-700 mb-6">
           About VetCare
         </h2>

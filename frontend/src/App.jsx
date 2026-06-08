@@ -13,44 +13,50 @@ import ClinicLogin from './pages/auth/clinic/Login'
 import ClinicForgotPassword from './pages/auth/clinic/ForgotPassword'
 import ClinicResetPassword from './pages/auth/clinic/ResetPassword'
 
-// Dashboard Pages
-import AdminDashboard from './features/admin/AdminDashboard'
-import ClientDashboard from './features/client/ClientDashboard'
-import ClinicDashboard from './features/clinic/ClinicDashboard'
+// Public Pages
+import Home from './pages/public/Home.jsx'
+import Services from './pages/public/Services.jsx'
+import VeterinaryCenters from './pages/public/VeterinaryCenters.jsx'
+import ClinicDetails from "./pages/public/ClinicDetails";
 
-// Admin Modules
-import ClinicManagement from './features/admin/clinic-management/ClinicManagement'
-import UserManagement from './features/admin/user-management/UserManagement'
-import AppointmentsMonitoring from './features/admin/appointments-monitoring/AppointmentsMonitoring'
-import OrdersMonitoring from './features/admin/orders-monitoring/OrdersMonitoring'
-import ReportsDashboard from './features/admin/reports/ReportsDashboard'
+// Client Pages
+import Dashboard from './pages/client/Dashboard.jsx'
+import Appointments from './pages/client/Appointments.jsx'
+import BookAppointment from './pages/client/BookAppointment.jsx'
+import Pets from './pages/client/Pets.jsx'
+import AddPet from './pages/client/AddPet.jsx'
+import PetDetails from './pages/client/PetDetails.jsx'
+/*import Shop from './pages/client/Shop.jsx'
+import ProductDetails from './pages/client/ProductDetails.jsx'
+import Checkout from './pages/client/Checkout.jsx'
+import Orders from './pages/client/Orders.jsx'*/
+import Notifications from './pages/client/Notifications.jsx'
 
-// Client Modules
-import AddPet from './features/client/pets/AddPet'
-import PetDetails from './features/client/pets/PetDetails'
-import BookAppointment from './features/client/appointments/BookAppointment'
-import TrackAppointments from './features/client/appointments/TrackAppointments'
-import BrowseProducts from './features/client/shop/BrowseProducts'
-import ProductDetails from './features/client/shop/ProductDetails'
-import CartCheckout from './features/client/shop/CartCheckout'
-import ClientOrders from './features/client/orders/ClientOrders'
-import Notifications from './features/client/notifications/Notifications'
-import Home from './pages/Home.jsx'
-
-// Clinic Modules
-import ServicesManagement from './features/clinic/services-management/ServicesManagement'
-import AppointmentsManagement from './features/clinic/appointments-management/AppointmentsManagement'
-import ProductsManagement from './features/clinic/products-management/ProductsManagement'
-import OrdersManagement from './features/clinic/orders-management/OrdersManagement'
-import ReviewsDashboard from './features/clinic/reviews/ReviewsDashboard'
-
+// Admin Pages
+/* import AdminDashboard from './pages/admin/Dashboard.jsx'
+import ClinicManagement from './pages/admin/ClinicManagement.jsx'
+import UserManagement from './pages/admin/UserManagement.jsx'
+import AppointmentsMonitoring from './pages/admin/AppointmentsMonitoring.jsx'
+import OrdersMonitoring from './pages/admin/OrdersMonitoring.jsx'
+import Reports from './pages/admin/Reports.jsx'
+ */
+// Clinic Pages
+/* import ClinicDashboard from './pages/clinic/Dashboard.jsx'
+import ServicesManagement from './pages/clinic/ServicesManagement.jsx'
+import AppointmentsManagement from './pages/clinic/AppointmentsManagement.jsx'
+import ProductsManagement from './pages/clinic/ProductsManagement.jsx'
+import OrdersManagement from './pages/clinic/OrdersManagement.jsx'
+import Reviews from './pages/clinic/Reviews.jsx' */
 // Error Pages
 import UnauthorizedPage from './pages/UnauthorizedPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 // Protected Route
 import ProtectedRoute from './auth/ProtectedRoute'
-import Services from './pages/Services.jsx'
+import RootLayer from './components/layout/RootLayer.jsx'
+import About from './pages/public/About.jsx'
+import Contact from './pages/public/Contact.jsx'
+import FindVet from './pages/public/FindVet.jsx'
 
 function App() {
   const router = createBrowserRouter(
@@ -70,25 +76,46 @@ function App() {
         <Route path="/clinic/forgot-password" element={<ClinicForgotPassword />} />
         <Route path="/clinic/reset-password/:token" element={<ClinicResetPassword />} />
 
-        {/* Client Routes */}
-        <Route path='/' element={<Home />}/>
+        {/* Client Routes */}  
+        <Route element={<RootLayer />}>
+        {/* Public Pages */}
+        <Route path="/" element={<Home />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/centers" element={<VeterinaryCenters />} />
+
+        {/* Client Dashboard */}
         <Route
           path="/client-dashboard"
           element={
-            <ProtectedRoute requiredRole="client">
-              <ClientDashboard />
-            </ProtectedRoute>
+              <Dashboard />
           }
         />
-        <Route path='/services' element={<Services />}/>
+
+        {/* Appointments */}
+        <Route
+          path="/appointments"
+          element={
+              <Appointments />
+          }
+        />
+
+        <Route
+          path="/appointments/book"
+          element={
+              <BookAppointment />
+          }
+        />
+
+        {/* Pets */}
         <Route
           path="/pets"
           element={
             <ProtectedRoute requiredRole="client">
-              <div>Pets List</div>
+              <Pets />
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/pets/add"
           element={
@@ -96,7 +123,8 @@ function App() {
               <AddPet />
             </ProtectedRoute>
           }
-        />
+        /> 
+
         <Route
           path="/pets/:id"
           element={
@@ -106,53 +134,63 @@ function App() {
           }
         />
         <Route
-          path="/appointments/book"
+          path="/pets/edit/:id"
           element={
             <ProtectedRoute requiredRole="client">
-              <BookAppointment />
+              <AddPet />
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/appointments"
-          element={
-            <ProtectedRoute requiredRole="client">
-              <TrackAppointments />
-            </ProtectedRoute>
-          }
-        />
-        <Route
+
+        {/* Shop */}
+        {/* <Route
           path="/shop"
           element={
             <ProtectedRoute requiredRole="client">
-              <BrowseProducts />
+              <Shop />
             </ProtectedRoute>
           }
-        />
-        <Route
+        /> */}
+
+        {/* <Route
           path="/shop/:id"
           element={
             <ProtectedRoute requiredRole="client">
               <ProductDetails />
             </ProtectedRoute>
           }
-        />
-        <Route
+        /> */}
+
+        {/* <Route
           path="/checkout"
           element={
             <ProtectedRoute requiredRole="client">
-              <CartCheckout />
+              <Checkout  />
             </ProtectedRoute>
           }
-        />
-        <Route
+        /> */}
+
+        {/* Orders */}
+       {/*  <Route
           path="/orders"
           element={
             <ProtectedRoute requiredRole="client">
-              <ClientOrders />
+              <Orders />
             </ProtectedRoute>
           }
+        /> */}
+
+        <Route
+          path="/find-vet"
+          element={<FindVet />}
         />
+
+        <Route
+        path="/center/:id"
+        element={<ClinicDetails />}
+      />
+
+        {/* Notifications */}
         <Route
           path="/notifications"
           element={
@@ -161,33 +199,51 @@ function App() {
             </ProtectedRoute>
           }
         />
+        {/* contact */}
+        <Route
+          path="/contact"
+          element={
+              <Contact />
+          }
+        />
+        {/* about */}
+        <Route
+          path="/about"
+          element={
+              <About />
+          }
+        />
+
+        <Route path="*" element={<NotFoundPage />} />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+      </Route>
 
         {/* Admin Routes */}
-        <Route
+        {/* <Route
           path="/admin-dashboard"
           element={
             <ProtectedRoute requiredRole="admin">
               <AdminDashboard />
             </ProtectedRoute>
           }
-        />
-        <Route
+        /> */}
+        {/* <Route
           path="/admin/clinics"
           element={
             <ProtectedRoute requiredRole="admin">
               <ClinicManagement />
             </ProtectedRoute>
           }
-        />
-        <Route
+        /> */}
+        {/* <Route
           path="/admin/users"
           element={
             <ProtectedRoute requiredRole="admin">
               <UserManagement />
             </ProtectedRoute>
           }
-        />
-        <Route
+        /> */}
+        {/* <Route
           path="/admin/appointments"
           element={
             <ProtectedRoute requiredRole="admin">
@@ -213,7 +269,7 @@ function App() {
         />
 
         {/* Clinic Routes */}
-        <Route
+        {/*<Route
           path="/clinic-dashboard"
           element={
             <ProtectedRoute requiredRole="clinic">
@@ -257,14 +313,13 @@ function App() {
           path="/clinic/reviews"
           element={
             <ProtectedRoute requiredRole="clinic">
-              <ReviewsDashboard />
+              <Reviews />
             </ProtectedRoute>
           }
-        />
+        /> */}
 
         {/* Error Routes */}
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
-        <Route path="*" element={<NotFoundPage />} />
       </Route>
     )
   )

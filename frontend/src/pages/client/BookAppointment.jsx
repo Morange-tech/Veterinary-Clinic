@@ -1,0 +1,203 @@
+import { useState, useEffect } from "react";
+import { Building2, CalendarDays } from "lucide-react";
+
+import ClinicSelector from "../../components/appointments/ClinicSelector";
+import AppointmentDatePicker from "../../components/appointments/AppointmentDatePicker";
+import TimePeriodPicker from "../../components/appointments/TimePeriodPicker";
+import AppointmentModal from "../../components/appointments/AppointmentModal";
+
+import { getCenters } from "../../api/centerApi";
+import { getAvailability } from "../../api/appointmentApi";
+
+
+const BookAppointment = () => {
+  const [centers, setCenters] = useState([]);
+  const [selectedCenter, setSelectedCenter] = useState(null);
+
+  const [availability, setAvailability] = useState([]);
+
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedPeriod, setSelectedPeriod] = useState("");
+
+  const [showModal, setShowModal] = useState(false);
+
+  const [loading, setLoading] = useState(true);
+  const [availabilityLoading, setAvailabilityLoading] =
+    useState(false);
+
+  const [error, setError] = useState("");
+
+  /* Load Clinics */
+  useEffect(() => {
+    loadCenters();
+  }, []);
+
+  const loadCenters = async () => {
+    try {
+      setLoading(true);
+
+      const data = await getCenters();
+
+      setCenters(data);
+    } catch (err) {
+      console.error(err);
+      setError("Unable to load veterinary clinics.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* Load Availability */
+  useEffect(() => {
+    if (!selectedCenter) return;
+
+    const loadAvailability = async () => {
+    try {
+      setAvailabilityLoading(true);
+
+      const data = await getAvailability(
+        selectedCenter.id
+      );
+
+      setAvailability(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAvailabilityLoading(false);
+    }
+  };
+    loadAvailability();
+  }, [selectedCenter]);
+
+  /* Open Modal After Date + Time Selected */
+  useEffect(() => {
+  if (
+    selectedDate &&
+    selectedPeriod
+  ) {
+    setShowModal(true);
+  }
+}, [selectedDate, selectedPeriod]);
+
+  return (
+    <div className="min-h-screen bg-linear-to-b from-emerald-50 via-white to-white">
+
+      <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
+
+        {/* HEADER */}
+        <div className="mb-10">
+          <h1 className="text-3xl md:text-5xl font-bold text-gray-900">
+            Book Appointment
+          </h1>
+
+          <p className="text-gray-500 mt-3 max-w-2xl">
+            Schedule a visit for your pet in just a few
+            simple steps.
+          </p>
+        </div>
+
+        {/* MAIN CARD */}
+        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+
+          <div className="p-6 md:p-10">
+
+            {/* STEP 1 */}
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
+                <Building2 size={22} />
+              </div>
+
+              <div>
+                <h2 className="font-bold text-xl">
+                  Choose a Clinic
+                </h2>
+
+                <p className="text-gray-500 text-sm">
+                  Select your preferred veterinary center.
+                </p>
+              </div>
+            </div>
+
+            {/* ERROR */}
+            {error && (
+              <div className="mb-6 bg-red-50 border border-red-200 text-red-600 rounded-2xl p-4">
+                {error}
+              </div>
+            )}
+
+            {/* LOADING */}
+            {loading ? (
+              <div className="grid md:grid-cols-2 gap-4">
+                {[1, 2, 3, 4].map((item) => (
+                  <div
+                    key={item}
+                    className="h-28 bg-gray-100 rounded-2xl animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : (
+              <ClinicSelector
+                centers={centers}
+                selectedCenter={selectedCenter}
+                setSelectedCenter={setSelectedCenter}
+              />
+            )}
+
+            {/* STEP 2 */}
+            {selectedCenter && (
+              <div className="mt-12">
+
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
+                    <CalendarDays size={22} />
+                  </div>
+
+                  <div>
+                    <h2 className="font-bold text-xl">
+                      Select Appointment Date
+                    </h2>
+
+                    <p className="text-gray-500 text-sm">
+                      Available slots for{" "}
+                      {selectedCenter.name}
+                    </p>
+                  </div>
+                </div>
+
+                {availabilityLoading ? (
+                  <div className="flex justify-center py-20">
+                    <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                  </div>
+                ) : (
+                  <AppointmentDatePicker
+                    availability={availability}
+                    selectedDate={selectedDate}
+                    setSelectedDate={setSelectedDate}
+                  />
+                )}
+              </div>
+            )}
+
+            {/* STEP 3 */}
+            {selectedDate && (
+              <TimePeriodPicker
+                selectedPeriod={selectedPeriod}
+                setSelectedPeriod={setSelectedPeriod}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <AppointmentModal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        selectedDate={selectedDate}
+        selectedPeriod={selectedPeriod}
+        selectedCenter={selectedCenter}
+      />
+    </div>
+  );
+};
+
+export default BookAppointment;

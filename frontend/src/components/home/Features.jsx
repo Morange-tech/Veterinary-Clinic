@@ -42,7 +42,7 @@ const Features = () => {
                 className="text-center p-6 hover:-translate-y-2 transition"
               >
                 <div className="text-emerald-500 flex justify-center mb-4">
-                  <img src={item.icon} alt='pet image'/>
+                  <img src={item.icon} className='rounded-lg' alt='pet image'/>
                 </div>
 
                 <h3 className="font-bold text-xl mb-3">

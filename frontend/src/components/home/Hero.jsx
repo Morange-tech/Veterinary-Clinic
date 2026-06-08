@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import image1 from '../../assets/imag1.jpg'
 const Hero = () => {
   return (
@@ -26,9 +27,9 @@ const Hero = () => {
             Book Appointment
           </button>
 
-          <button className="border border-white text-white hover:bg-white hover:text-emerald-500 px-8 py-3 rounded-full font-semibold transition">
+          <Link to='/services'><button className="border border-white text-white hover:bg-white hover:text-emerald-500 px-8 py-3 rounded-full font-semibold transition">
             View Services
-          </button>
+          </button> </Link>
         </div>
       </div>
     </section>

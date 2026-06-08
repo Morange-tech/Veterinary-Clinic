@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User, Mail, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../auth/useAuth';
+import { useAuth } from '../../../auth/useAuth';
 
 export default function ClientRegister() {
   const [fullName, setFullName] = useState('');

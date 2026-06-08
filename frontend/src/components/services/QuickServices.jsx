@@ -3,6 +3,7 @@ import {
   Building2,
   Siren,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const QuickServices = () => {
   return (
@@ -24,9 +25,9 @@ const QuickServices = () => {
             online booking system.
           </p>
 
-          <button className="mt-5 bg-emerald-400 hover:bg-emerald-500 text-white px-6 py-3 rounded-full">
+          <Link to="/appointments/book"><button className="mt-5 bg-emerald-400 hover:bg-emerald-500 text-white px-6 py-3 rounded-full">
             Book Now
-          </button>
+          </button></Link>
         </div>
 
         <div className="bg-linear-to-br from-white to-emerald-50 rounded-3xl p-8 shadow-lg hover:-translate-y-2 transition">
@@ -44,9 +45,9 @@ const QuickServices = () => {
             veterinary staff.
           </p>
 
-          <button className="mt-5 bg-emerald-400 hover:bg-emerald-500 text-white px-6 py-3 rounded-full">
+          <Link to="/centers"><button className="mt-5 bg-emerald-400 hover:bg-emerald-500 text-white px-6 py-3 rounded-full">
             View Center
-          </button>
+          </button></Link>
         </div>
 
         <div className="bg-linear-to-br from-white to-red-50 rounded-3xl p-8 shadow-lg hover:-translate-y-2 transition">
