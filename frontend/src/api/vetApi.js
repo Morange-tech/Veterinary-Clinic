@@ -76,23 +76,40 @@ export const getClinicDetails = async (clinicId) => {
 };
 
 export const getClinicReviews = async () => {
-  return [
+  return {
+  id: clinicId,
+  name: "VetCare Douala Akwa",
+  address: "Akwa, Douala",
+  phone: "+237699123456",
+
+  veterinarians: [
+    // existing vets
+  ],
+
+  reviews: [
     {
       id: 1,
-      name: "Sarah M.",
+      author: "Sarah M.",
       rating: 5,
       comment:
-        "Excellent care for my dog.",
-      date: "2026-06-01",
+        "Excellent care and friendly staff.",
     },
 
     {
       id: 2,
-      name: "John T.",
+      author: "John T.",
       rating: 4,
       comment:
-        "Friendly staff and clean clinic.",
-      date: "2026-06-02",
+        "Easy booking process and professional service.",
     },
-  ];
+
+    {
+      id: 3,
+      author: "Martha N.",
+      rating: 5,
+      comment:
+        "My cat was treated with great care.",
+    },
+  ],
 };
+}

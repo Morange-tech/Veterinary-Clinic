@@ -8,6 +8,7 @@ import VetCard from "../../components/vets/VetCard";
 import {
   getClinicDetails,
 } from "../../api/vetApi";
+import ClinicReviews from "../../components/vets/ClinicReviews";
 
 export default function ClinicDetails() {
 
@@ -99,7 +100,7 @@ export default function ClinicDetails() {
           )}
 
         </div>
-
+        <ClinicReviews reviews={clinic.reviews} />
       </div>
 
     </div>

@@ -26,10 +26,11 @@ import BookAppointment from './pages/client/BookAppointment.jsx'
 import Pets from './pages/client/Pets.jsx'
 import AddPet from './pages/client/AddPet.jsx'
 import PetDetails from './pages/client/PetDetails.jsx'
-/*import Shop from './pages/client/Shop.jsx'
-import ProductDetails from './pages/client/ProductDetails.jsx'
-import Checkout from './pages/client/Checkout.jsx'
-import Orders from './pages/client/Orders.jsx'*/
+import Shop from './pages/client/shop/Shop.jsx'
+import ProductDetails from './pages/client/shop/ProductDetails.jsx'
+import Checkout from './pages/client/shop/Checkout.jsx'
+import Orders from './pages/client/shop/Orders.jsx'
+import OrderDetails from './pages/client/shop/OrderDetails.jsx'
 import Notifications from './pages/client/Notifications.jsx'
 
 // Admin Pages
@@ -143,42 +144,46 @@ function App() {
         />
 
         {/* Shop */}
-        {/* <Route
+        <Route
           path="/shop"
           element={
-            <ProtectedRoute requiredRole="client">
+            
               <Shop />
-            </ProtectedRoute>
           }
-        /> */}
+        />
 
-        {/* <Route
-          path="/shop/:id"
+        <Route
+          path="/shop/products/:id"
           element={
             <ProtectedRoute requiredRole="client">
               <ProductDetails />
             </ProtectedRoute>
           }
-        /> */}
+        />
 
-        {/* <Route
+        <Route
           path="/checkout"
           element={
             <ProtectedRoute requiredRole="client">
               <Checkout  />
             </ProtectedRoute>
           }
-        /> */}
+        />
 
         {/* Orders */}
-       {/*  <Route
+        <Route
           path="/orders"
           element={
             <ProtectedRoute requiredRole="client">
               <Orders />
             </ProtectedRoute>
           }
-        /> */}
+        />
+
+        <Route
+          path="/orders/:id"
+          element={<OrderDetails />}
+        />
 
         <Route
           path="/find-vet"
