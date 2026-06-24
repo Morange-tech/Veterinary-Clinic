@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { getOrders } from "../../api/orderApi";
+import { getOrders } from "../../../api/orderApi";
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);

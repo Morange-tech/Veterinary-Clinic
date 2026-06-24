@@ -2,8 +2,8 @@ import { useParams } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
 import { useState, useEffect } from "react";
 
-import { getProduct } from "../../api/shopApi";
-import { addToCart } from "../../api/cartApi";
+import { getProduct } from "../../../api/shopApi";
+import { addToCart } from "../../../api/cartApi";
 
 export default function ProductDetails() {
   const { id } = useParams();

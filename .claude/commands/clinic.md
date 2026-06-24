@@ -1,0 +1,1 @@
+Read the file `clinic.md` at the root of this project and use it as your primary reference for all backend work in this session. After reading it, confirm which section is most relevant to what the user just asked, then help them with their request based on that specification.

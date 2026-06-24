@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { createOrder } from "../../api/orderApi";
+import { createOrder } from "../../../api/orderApi";
 
 export default function Checkout() {
   const navigate = useNavigate();
