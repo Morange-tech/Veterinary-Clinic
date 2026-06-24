@@ -1,15 +1,81 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CenterController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PetController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/test-connection', function () {
-    return response()->json([
-        'message' => 'Hello from Laravel!',
-        'status' => 'Connected'
-    ]);
+// Public auth routes
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Public routes
+Route::get('/centers', [CenterController::class, 'index']);
+Route::get('/services', [ServiceController::class, 'index']);
+Route::get('/pet-categories', [PetController::class, 'categories']);
+Route::get('/categories', [ProductController::class, 'categories']);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{product}', [ProductController::class, 'show']);
+Route::get('/reviews/clinic/{center}', [ReviewController::class, 'byClinic']);
+
+// Authenticated routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    Route::get('/pets', [PetController::class, 'index']);
+    Route::get('/pets/{pet}', [PetController::class, 'show']);
+    Route::post('/pets', [PetController::class, 'store']);
+    Route::put('/pets/{pet}', [PetController::class, 'update']);
+    Route::delete('/pets/{pet}', [PetController::class, 'destroy']);
+
+    Route::get('/appointments/availability/{center}', [AppointmentController::class, 'availability']);
+    Route::get('/appointments/upcoming', [AppointmentController::class, 'upcoming']);
+    Route::get('/appointments', [AppointmentController::class, 'index']);
+    Route::post('/appointments', [AppointmentController::class, 'store']);
+
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
+
+    Route::get('/cart', [CartController::class, 'index']);
+    Route::post('/cart', [CartController::class, 'store']);
+    Route::delete('/cart/{cartItem}', [CartController::class, 'destroy']);
+
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
+
+    Route::post('/reviews', [ReviewController::class, 'store']);
+});
+
+// Clinic-only routes
+Route::middleware(['auth:sanctum', 'role:clinic'])->group(function () {
+    Route::get('/clinic/appointments', [AppointmentController::class, 'clinicIndex']);
+    Route::get('/clinic/appointments/{appointment}', [AppointmentController::class, 'clinicShow']);
+    Route::patch('/clinic/appointments/{appointment}/status', [AppointmentController::class, 'updateStatus']);
+});
+
+// Admin-only routes
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/admin/users', [AdminController::class, 'users']);
+    Route::get('/admin/users/{user}', [AdminController::class, 'showUser']);
+    Route::put('/admin/users/{user}', [AdminController::class, 'updateUser']);
+    Route::delete('/admin/users/{user}', [AdminController::class, 'destroyUser']);
+
+    Route::get('/admin/centers', [AdminController::class, 'centers']);
+    Route::post('/admin/centers', [AdminController::class, 'storeCenter']);
+    Route::put('/admin/centers/{center}', [AdminController::class, 'updateCenter']);
+    Route::delete('/admin/centers/{center}', [AdminController::class, 'destroyCenter']);
+});
