@@ -698,6 +698,1113 @@ All endpoints should return JSON responses with the following structure:
 
 ---
 
+## Order Endpoints
+
+### 26. Create Order
+**Endpoint**: `POST /orders`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2,
+      "price": 25000
+    }
+  ],
+  "shippingAddress": "Akwa, Douala",
+  "phone": "+237699123456",
+  "paymentMethod": "cash_on_delivery"
+}
+```
+
+**Response**:
+```json
+{
+  "id": 1,
+  "order_code": "ORD-001",
+  "total_amount": 50000,
+  "status": "PENDING",
+  "phone": "+237699123456",
+  "delivery_address": "Akwa, Douala",
+  "created_at": "2026-06-20T10:00:00Z",
+  "userId": 1
+}
+```
+
+**Implementation Notes**:
+- Require authentication
+- Calculate total amount from items
+- Generate unique order code
+- Set initial status to "PENDING"
+- Associate with authenticated user
+
+---
+
+### 27. Get All Orders
+**Endpoint**: `GET /orders`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+[
+  {
+    "id": 1,
+    "order_code": "ORD-001",
+    "total_amount": 50000,
+    "status": "PENDING",
+    "phone": "+237699123456",
+    "delivery_address": "Akwa, Douala",
+    "created_at": "2026-06-20T10:00:00Z"
+  }
+]
+```
+
+**Implementation Notes**:
+- Require authentication
+- Return only orders for authenticated user (client role)
+- For admin/clinic roles, return all relevant orders
+- Sort by creation date descending
+
+---
+
+### 28. Get Order by ID
+**Endpoint**: `GET /orders/:id`
+
+**URL Parameter**:
+- `id`: Order ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "id": 1,
+  "order_code": "ORD-001",
+  "total_amount": 50000,
+  "status": "PENDING",
+  "phone": "+237699123456",
+  "delivery_address": "Akwa, Douala",
+  "created_at": "2026-06-20T10:00:00Z",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2,
+      "price": 25000,
+      "product": {
+        "id": 1,
+        "name": "Premium Dog Food",
+        "image": "https://example.com/dogfood.jpg"
+      }
+    }
+  ]
+}
+```
+
+**Implementation Notes**:
+- Require authentication
+- Return order only if belongs to authenticated user
+- Include order items with product details
+- Return 404 if not found or unauthorized
+
+---
+
+## Vet/Clinic Endpoints
+
+### 29. Get All Clinics
+**Endpoint**: `GET /clinics`
+
+**Response**:
+```json
+[
+  {
+    "id": 1,
+    "name": "VetCare Douala Akwa",
+    "address": "Akwa, Douala",
+    "veterinarians": 4,
+    "rating": 4.8
+  },
+  {
+    "id": 2,
+    "name": "Animal Health Clinic",
+    "address": "Bonamoussadi, Douala",
+    "veterinarians": 3,
+    "rating": 4.9
+  }
+]
+```
+
+**Implementation Notes**:
+- Public endpoint (no authentication required)
+- Return all active clinics
+- Include summary info: name, address, vet count, rating
+- Support search/filter by name
+
+---
+
+### 30. Get Clinic Details
+**Endpoint**: `GET /clinics/:id`
+
+**URL Parameter**:
+- `id`: Clinic ID
+
+**Response**:
+```json
+{
+  "id": 1,
+  "name": "VetCare Douala Akwa",
+  "address": "Akwa, Douala",
+  "phone": "+237699123456",
+  "veterinarians": [
+    {
+      "id": 1,
+      "name": "Dr. Michael Johnson",
+      "specialty": "General Practice",
+      "rating": 4.9,
+      "availableSlots": ["09:00", "10:00", "11:00", "14:00"]
+    },
+    {
+      "id": 2,
+      "name": "Dr. Sarah Williams",
+      "specialty": "Surgery",
+      "rating": 4.8,
+      "availableSlots": ["08:30", "10:30", "13:00"]
+    }
+  ]
+}
+```
+
+**Implementation Notes**:
+- Public endpoint (no authentication required)
+- Return detailed clinic information
+- Include all veterinarians with their specialties and available time slots
+- Available slots should be dynamic based on appointments
+- Return 404 if clinic not found
+
+---
+
+## Review Endpoints
+
+### 31. Get Clinic Reviews
+**Endpoint**: `GET /reviews/clinic/:id`
+
+**URL Parameter**:
+- `id`: Clinic ID
+
+**Response**:
+```json
+[
+  {
+    "id": 1,
+    "author": "Sarah M.",
+    "rating": 5,
+    "comment": "Excellent care and friendly staff.",
+    "created_at": "2026-06-15T10:00:00Z"
+  },
+  {
+    "id": 2,
+    "author": "John T.",
+    "rating": 4,
+    "comment": "Easy booking process and professional service.",
+    "created_at": "2026-06-14T10:00:00Z"
+  }
+]
+```
+
+**Implementation Notes**:
+- Public endpoint (no authentication required)
+- Return reviews for specified clinic
+- Sort by creation date descending
+- Include author name (can be anonymized)
+
+---
+
+### 32. Create Clinic Review
+**Endpoint**: `POST /reviews`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "clinicId": 1,
+  "rating": 5,
+  "comment": "Excellent care and friendly staff."
+}
+```
+
+**Response**:
+```json
+{
+  "id": 1,
+  "clinicId": 1,
+  "author": "John Doe",
+  "rating": 5,
+  "comment": "Excellent care and friendly staff.",
+  "created_at": "2026-06-15T10:00:00Z",
+  "userId": 1
+}
+```
+
+**Implementation Notes**:
+- Require authentication
+- User can only review clinics they have visited (optional validation)
+- Rating should be 1-5
+- Associate with authenticated user
+- Author name can be user's full name or anonymized
+
+---
+
+## Clinic-Specific Endpoints
+
+### 33. Get Clinic Dashboard Stats
+**Endpoint**: `GET /clinic/dashboard`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "totalAppointments": 150,
+  "pendingAppointments": 12,
+  "completedAppointments": 130,
+  "totalOrders": 85,
+  "pendingOrders": 8,
+  "completedOrders": 75,
+  "totalRevenue": 2500000,
+  "averageRating": 4.7
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Return statistics for the authenticated clinic
+- Calculate totals based on clinic's appointments and orders
+- Revenue should be from completed orders
+
+---
+
+### 34. Get Clinic Appointments
+**Endpoint**: `GET /clinic/appointments`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+[
+  {
+    "id": 1,
+    "appointmentDate": "2026-06-20",
+    "PrefferedPeriod": "morning",
+    "petType": "Dog",
+    "breed": "Golden Retriever",
+    "services": ["Vaccination", "Consultation"],
+    "status": "Pending",
+    "user": {
+      "name": "John Doe",
+      "phone": "+237699123456"
+    }
+  }
+]
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Return only appointments for the authenticated clinic
+- Include user contact information
+- Support filtering by status, date range
+- Sort by appointment date ascending
+
+---
+
+### 35. Approve Appointment
+**Endpoint**: `PATCH /clinic/appointments/:id/approve`
+
+**URL Parameter**:
+- `id`: Appointment ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "id": 1,
+  "status": "Approved",
+  "message": "Appointment approved successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update only if appointment belongs to authenticated clinic
+- Change status to "Approved"
+- Send notification to user
+- Return 404 if not found or unauthorized
+
+---
+
+### 36. Cancel Appointment
+**Endpoint**: `PATCH /clinic/appointments/:id/cancel`
+
+**URL Parameter**:
+- `id`: Appointment ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "id": 1,
+  "status": "Cancelled",
+  "message": "Appointment cancelled successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update only if appointment belongs to authenticated clinic
+- Change status to "Cancelled"
+- Send notification to user
+- Return 404 if not found or unauthorized
+
+---
+
+### 37. Complete Appointment
+**Endpoint**: `PATCH /clinic/appointments/:id/complete`
+
+**URL Parameter**:
+- `id`: Appointment ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "id": 1,
+  "status": "Completed",
+  "message": "Appointment completed successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update only if appointment belongs to authenticated clinic
+- Change status to "Completed"
+- Send notification to user
+- Return 404 if not found or unauthorized
+
+---
+
+### 38. Get Clinic Orders
+**Endpoint**: `GET /orders` (Clinic context)
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+[
+  {
+    "id": 1,
+    "order_code": "ORD-001",
+    "total_amount": 25000,
+    "status": "PENDING",
+    "phone": "699112233",
+    "delivery_address": "Akwa, Douala",
+    "created_at": "2026-06-20"
+  }
+]
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Return orders for products from this clinic
+- Sort by creation date descending
+- Support filtering by status
+
+---
+
+### 39. Update Order Status
+**Endpoint**: `PATCH /orders/:id/status`
+
+**URL Parameter**:
+- `id`: Order ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "status": "PROCESSING"
+}
+```
+
+**Response**:
+```json
+{
+  "id": 1,
+  "status": "PROCESSING",
+  "message": "Order status updated successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update only if order belongs to clinic's products
+- Valid statuses: PENDING, PROCESSING, COMPLETED, CANCELLED
+- Send notification to user on status change
+- Return 404 if not found or unauthorized
+
+---
+
+### 40. Delete Order
+**Endpoint**: `DELETE /orders/:id`
+
+**URL Parameter**:
+- `id`: Order ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "message": "Order deleted successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Delete only if order belongs to clinic's products
+- Soft delete recommended
+- Return 404 if not found or unauthorized
+
+---
+
+### 41. Get Clinic Products
+**Endpoint**: `GET /clinic/products` (or `/products` filtered by clinic)
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+[
+  {
+    "id": 1,
+    "name": "Premium Dog Food",
+    "category": "Nutrition",
+    "price": 12000,
+    "stock": 24,
+    "image_url": "https://placehold.co/600x400",
+    "is_active": true,
+    "description": "High quality nutrition."
+  }
+]
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Return only products for the authenticated clinic
+- Include stock information
+- Support filtering by category, active status
+
+---
+
+### 42. Create Product
+**Endpoint**: `POST /clinic/products` (or `/products`)
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "name": "Premium Dog Food",
+  "category": "Nutrition",
+  "price": 12000,
+  "stock": 24,
+  "image_url": "https://placehold.co/600x400",
+  "is_active": true,
+  "description": "High quality nutrition."
+}
+```
+
+**Response**:
+```json
+{
+  "id": 1,
+  "name": "Premium Dog Food",
+  "category": "Nutrition",
+  "price": 12000,
+  "stock": 24,
+  "image_url": "https://placehold.co/600x400",
+  "is_active": true,
+  "description": "High quality nutrition.",
+  "clinicId": 1,
+  "createdAt": "2026-06-20T10:00:00Z"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Associate with authenticated clinic
+- Validate all fields
+- Handle image upload if provided
+- Set is_active to true by default
+
+---
+
+### 43. Update Product
+**Endpoint**: `PUT /clinic/products/:id` (or `/products/:id`)
+
+**URL Parameter**:
+- `id`: Product ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "name": "Premium Dog Food",
+  "category": "Nutrition",
+  "price": 13000,
+  "stock": 20,
+  "image_url": "https://placehold.co/600x400",
+  "is_active": true,
+  "description": "High quality nutrition."
+}
+```
+
+**Response**:
+```json
+{
+  "id": 1,
+  "name": "Premium Dog Food",
+  "category": "Nutrition",
+  "price": 13000,
+  "stock": 20,
+  "image_url": "https://placehold.co/600x400",
+  "is_active": true,
+  "description": "High quality nutrition.",
+  "updatedAt": "2026-06-20T11:00:00Z"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update only if product belongs to authenticated clinic
+- Validate all fields
+- Support partial updates
+- Return 404 if not found or unauthorized
+
+---
+
+### 44. Delete Product
+**Endpoint**: `DELETE /clinic/products/:id` (or `/products/:id`)
+
+**URL Parameter**:
+- `id`: Product ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "message": "Product deleted successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Delete only if product belongs to authenticated clinic
+- Soft delete recommended (set is_active to false or deleted_at timestamp)
+- Return 404 if not found or unauthorized
+
+---
+
+### 45. Get Clinic Reviews
+**Endpoint**: `GET /reviews` (Clinic context)
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+[
+  {
+    "id": 1,
+    "customer_name": "Maurice N.",
+    "rating": 5,
+    "comment": "Excellent service. The veterinarian was very professional and my dog recovered quickly.",
+    "created_at": "2026-06-15",
+    "is_visible": true
+  }
+]
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Return reviews for the authenticated clinic
+- Include visibility flag (is_visible)
+- Support filtering by visibility status
+- Sort by creation date descending
+
+---
+
+### 46. Get Review by ID
+**Endpoint**: `GET /reviews/:id`
+
+**URL Parameter**:
+- `id`: Review ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "id": 1,
+  "customer_name": "Maurice N.",
+  "rating": 5,
+  "comment": "Excellent service. The veterinarian was very professional and my dog recovered quickly.",
+  "created_at": "2026-06-15",
+  "is_visible": true
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Return review only if belongs to authenticated clinic
+- Return 404 if not found or unauthorized
+
+---
+
+### 47. Hide Review
+**Endpoint**: `PATCH /reviews/:id/hide`
+
+**URL Parameter**:
+- `id`: Review ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "id": 1,
+  "is_visible": false,
+  "message": "Review hidden successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update only if review belongs to authenticated clinic
+- Set is_visible to false
+- Return 404 if not found or unauthorized
+
+---
+
+### 48. Show Review
+**Endpoint**: `PATCH /reviews/:id/show`
+
+**URL Parameter**:
+- `id`: Review ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "id": 1,
+  "is_visible": true,
+  "message": "Review shown successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update only if review belongs to authenticated clinic
+- Set is_visible to true
+- Return 404 if not found or unauthorized
+
+---
+
+### 49. Delete Review
+**Endpoint**: `DELETE /reviews/:id`
+
+**URL Parameter**:
+- `id`: Review ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "message": "Review deleted successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Delete only if review belongs to authenticated clinic
+- Soft delete recommended
+- Return 404 if not found or unauthorized
+
+---
+
+### 50. Get Clinic Settings
+**Endpoint**: `GET /clinic/settings`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "name": "Paws & Care Veterinary Clinic",
+  "description": "Professional veterinary services",
+  "phone": "699112233",
+  "email": "clinic@email.com",
+  "address": "Akwa, Douala",
+  "city": "Douala",
+  "logo_url": "",
+  "opening_time": "08:00",
+  "closing_time": "18:00",
+  "appointment_duration": 30,
+  "notify_appointments": true,
+  "notify_orders": true,
+  "notify_reviews": true,
+  "notify_low_stock": true
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Return settings for the authenticated clinic
+- Include business hours, notification preferences
+- Return 404 if clinic not found
+
+---
+
+### 51. Update Clinic Settings
+**Endpoint**: `PUT /clinic/settings`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "name": "Paws & Care Veterinary Clinic",
+  "description": "Professional veterinary services",
+  "phone": "699112233",
+  "email": "clinic@email.com",
+  "address": "Akwa, Douala",
+  "city": "Douala",
+  "logo_url": "",
+  "opening_time": "08:00",
+  "closing_time": "18:00",
+  "appointment_duration": 30,
+  "notify_appointments": true,
+  "notify_orders": true,
+  "notify_reviews": true,
+  "notify_low_stock": true
+}
+```
+
+**Response**:
+```json
+{
+  "name": "Paws & Care Veterinary Clinic",
+  "description": "Professional veterinary services",
+  "phone": "699112233",
+  "email": "clinic@email.com",
+  "address": "Akwa, Douala",
+  "city": "Douala",
+  "logo_url": "",
+  "opening_time": "08:00",
+  "closing_time": "18:00",
+  "appointment_duration": 30,
+  "notify_appointments": true,
+  "notify_orders": true,
+  "notify_reviews": true,
+  "notify_low_stock": true,
+  "updatedAt": "2026-06-20T11:00:00Z"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update settings for the authenticated clinic
+- Validate all fields
+- Handle logo upload if provided
+- Return 404 if clinic not found
+
+---
+
+### 52. Change Clinic Password
+**Endpoint**: `PUT /clinic/change-password`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "current_password": "oldpassword123",
+  "new_password": "newpassword123",
+  "new_password_confirmation": "newpassword123"
+}
+```
+
+**Response**:
+```json
+{
+  "message": "Password changed successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Validate current password
+- Validate new password match
+- Validate new password strength (min 8 characters)
+- Hash new password before storing
+- Invalidate current token (optional, force re-login)
+
+---
+
+### 53. Get Account Settings
+**Endpoint**: `GET /users/profile`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "id": 1,
+  "name": "Clinic Manager",
+  "email": "manager@clinic.com",
+  "profile_image_url": ""
+}
+```
+
+**Implementation Notes**:
+- Require authentication
+- Return profile for authenticated user
+- Works for all roles (client, admin, clinic)
+
+---
+
+### 54. Update Account Settings
+**Endpoint**: `PUT /users/profile`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "name": "Clinic Manager",
+  "email": "manager@clinic.com",
+  "profile_image_url": ""
+}
+```
+
+**Response**:
+```json
+{
+  "id": 1,
+  "name": "Clinic Manager",
+  "email": "manager@clinic.com",
+  "profile_image_url": "",
+  "updatedAt": "2026-06-20T11:00:00Z"
+}
+```
+
+**Implementation Notes**:
+- Require authentication
+- Update profile for authenticated user
+- Validate email uniqueness
+- Handle profile image upload if provided
+- Works for all roles (client, admin, clinic)
+
+---
+
+### 55. Get Veterinarians
+**Endpoint**: `GET /clinic/veterinarians`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+[
+  {
+    "id": 1,
+    "first_name": "Michael",
+    "last_name": "Johnson",
+    "specialty": "General Practice",
+    "years_experience": 8,
+    "phone": "+237699123456",
+    "rating": 4.8,
+    "is_available": true,
+    "image_url": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d",
+    "bio": "Experienced veterinarian specializing in preventive care."
+  }
+]
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Return veterinarians for the authenticated clinic
+- Include availability status
+- Include rating (calculated from reviews)
+
+---
+
+### 56. Create Veterinarian
+**Endpoint**: `POST /clinic/veterinarians`
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "first_name": "Michael",
+  "last_name": "Johnson",
+  "specialty": "General Practice",
+  "years_experience": 8,
+  "phone": "+237699123456",
+  "is_available": true,
+  "image_url": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d",
+  "bio": "Experienced veterinarian specializing in preventive care."
+}
+```
+
+**Response**:
+```json
+{
+  "id": 1,
+  "first_name": "Michael",
+  "last_name": "Johnson",
+  "specialty": "General Practice",
+  "years_experience": 8,
+  "phone": "+237699123456",
+  "rating": 0,
+  "is_available": true,
+  "image_url": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d",
+  "bio": "Experienced veterinarian specializing in preventive care.",
+  "clinicId": 1,
+  "createdAt": "2026-06-20T10:00:00Z"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Associate with authenticated clinic
+- Validate all fields
+- Handle image upload if provided
+- Set initial rating to 0
+
+---
+
+### 57. Update Veterinarian
+**Endpoint**: `PUT /clinic/veterinarians/:id`
+
+**URL Parameter**:
+- `id`: Veterinarian ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Request Body**:
+```json
+{
+  "first_name": "Michael",
+  "last_name": "Johnson",
+  "specialty": "General Practice",
+  "years_experience": 9,
+  "phone": "+237699123456",
+  "is_available": true,
+  "image_url": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d",
+  "bio": "Experienced veterinarian specializing in preventive care."
+}
+```
+
+**Response**:
+```json
+{
+  "id": 1,
+  "first_name": "Michael",
+  "last_name": "Johnson",
+  "specialty": "General Practice",
+  "years_experience": 9,
+  "phone": "+237699123456",
+  "rating": 4.8,
+  "is_available": true,
+  "image_url": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d",
+  "bio": "Experienced veterinarian specializing in preventive care.",
+  "updatedAt": "2026-06-20T11:00:00Z"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Update only if veterinarian belongs to authenticated clinic
+- Validate all fields
+- Support partial updates
+- Return 404 if not found or unauthorized
+
+---
+
+### 58. Delete Veterinarian
+**Endpoint**: `DELETE /clinic/veterinarians/:id`
+
+**URL Parameter**:
+- `id`: Veterinarian ID
+
+**Headers**:
+- `Authorization: Bearer <token>`
+
+**Response**:
+```json
+{
+  "message": "Veterinarian deleted successfully"
+}
+```
+
+**Implementation Notes**:
+- Require authentication with clinic role
+- Delete only if veterinarian belongs to authenticated clinic
+- Soft delete recommended (set is_active to false or deleted_at timestamp)
+- Check if veterinarian has upcoming appointments before deletion
+- Return 404 if not found or unauthorized
+
+---
+
 ## Shop Endpoints
 
 ### 20. Get All Products
@@ -1007,7 +2114,103 @@ app.use(cors({
 - stock
 - categoryId (foreign key)
 - image
+- clinicId (foreign key)
+- is_active (boolean)
 - createdAt
+- updatedAt
+```
+
+### Orders Table
+```sql
+- id (primary key)
+- order_code (unique)
+- userId (foreign key)
+- total_amount
+- status (PENDING/PROCESSING/COMPLETED/CANCELLED)
+- phone
+- delivery_address
+- payment_method
+- createdAt
+- updatedAt
+```
+
+### Order Items Table
+```sql
+- id (primary key)
+- orderId (foreign key)
+- productId (foreign key)
+- quantity
+- price
+- createdAt
+```
+
+### Clinics Table
+```sql
+- id (primary key)
+- name
+- address
+- phone
+- email
+- description
+- city
+- logo_url
+- opening_time
+- closing_time
+- appointment_duration
+- rating (calculated)
+- createdAt
+- updatedAt
+```
+
+### Veterinarians Table
+```sql
+- id (primary key)
+- clinicId (foreign key)
+- first_name
+- last_name
+- specialty
+- years_experience
+- phone
+- rating (calculated)
+- is_available (boolean)
+- image_url
+- bio
+- createdAt
+- updatedAt
+- deletedAt (soft delete)
+```
+
+### Reviews Table
+```sql
+- id (primary key)
+- clinicId (foreign key)
+- userId (foreign key)
+- customer_name
+- rating (1-5)
+- comment
+- is_visible (boolean)
+- createdAt
+- updatedAt
+```
+
+### Clinic Settings Table
+```sql
+- id (primary key)
+- clinicId (foreign key)
+- name
+- description
+- phone
+- email
+- address
+- city
+- logo_url
+- opening_time
+- closing_time
+- appointment_duration
+- notify_appointments (boolean)
+- notify_orders (boolean)
+- notify_reviews (boolean)
+- notify_low_stock (boolean)
 - updatedAt
 ```
 
@@ -1084,10 +2287,20 @@ app.use(cors({
 1. Forgot password
 2. Reset password
 
-### Phase 7: Admin & Clinic Features (Low Priority)
+### Phase 7: Clinic Features (High Priority)
+1. Clinic dashboard stats endpoint
+2. Clinic appointment management (approve, cancel, complete)
+3. Clinic order management
+4. Clinic product management (CRUD)
+5. Clinic review management (hide, show, delete)
+6. Clinic veterinarian management (CRUD)
+7. Clinic settings management
+8. Account settings management
+
+### Phase 8: Admin Features (Low Priority)
 1. Admin dashboard endpoints
 2. Clinic management endpoints
-3. Order management
+3. User management endpoints
 4. Reports
 
 ---

@@ -5,14 +5,11 @@ import ClinicCard from "../../components/vets/ClinicCard";
 import { getClinics } from "../../api/vetApi";
 
 export default function FindVet() {
-  const [clinics, setClinics] =
-    useState([]);
+  const [clinics, setClinics] = useState([]);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [search, setSearch] =
-    useState("");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const loadClinics = async () => {

@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 
-import { getOrder } from "../../api/orderApi";
+import { getOrder } from "../../../api/orderApi";
 
 export default function OrderDetails() {
   const { id } = useParams();

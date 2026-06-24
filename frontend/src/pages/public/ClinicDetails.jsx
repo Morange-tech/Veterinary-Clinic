@@ -1,32 +1,30 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-
 import { MapPin, Phone } from "lucide-react";
 
 import VetCard from "../../components/vets/VetCard";
-
-import {
-  getClinicDetails,
-} from "../../api/vetApi";
 import ClinicReviews from "../../components/vets/ClinicReviews";
 
-export default function ClinicDetails() {
+import { getClinicDetails } from "../../api/vetApi";
+import { getClinicReviews } from "../../api/reviewApi";
 
+export default function ClinicDetails() {
   const { id } = useParams();
 
-  const [clinic, setClinic] =
-    useState(null);
-
-  const [loading, setLoading] =
-    useState(true);
+  const [clinic, setClinic] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadClinic = async () => {
       try {
-        const data =
-          await getClinicDetails(id);
+        const [clinicData, reviewData] = await Promise.all([
+          getClinicDetails(id),
+          getClinicReviews(id),
+        ]);
 
-        setClinic(data);
+        setClinic(clinicData);
+        setReviews(reviewData);
       } catch (error) {
         console.error(error);
       } finally {
@@ -37,17 +35,8 @@ export default function ClinicDetails() {
     loadClinic();
   }, [id]);
 
-  const handleSelectSlot = (
-    vet,
-    slot
-  ) => {
-    console.log(
-      "Selected:",
-      vet.name,
-      slot
-    );
-
-    // later open booking modal
+  const handleSelectSlot = (vet, slot) => {
+    console.log("Selected:", vet.name, slot);
   };
 
   if (loading) {
@@ -58,13 +47,19 @@ export default function ClinicDetails() {
     );
   }
 
+  if (!clinic) {
+    return (
+      <div className="text-center py-20">
+        Clinic not found
+      </div>
+    );
+  }
+
   return (
     <div className="bg-slate-50 min-h-screen">
-
       <div className="max-w-7xl mx-auto px-6 py-10">
 
         <div className="bg-white rounded-3xl p-8 border mb-8">
-
           <h1 className="text-4xl font-bold">
             {clinic.name}
           </h1>
@@ -78,7 +73,6 @@ export default function ClinicDetails() {
             <Phone size={18} />
             {clinic.phone}
           </div>
-
         </div>
 
         <h2 className="text-3xl font-bold mb-6">
@@ -86,23 +80,18 @@ export default function ClinicDetails() {
         </h2>
 
         <div className="grid md:grid-cols-2 gap-6">
-
-          {clinic.veterinarians.map(
-            (vet) => (
-              <VetCard
-                key={vet.id}
-                vet={vet}
-                onSelectSlot={
-                  handleSelectSlot
-                }
-              />
-            )
-          )}
-
+          {clinic.veterinarians?.map((vet) => (
+            <VetCard
+              key={vet.id}
+              vet={vet}
+              onSelectSlot={handleSelectSlot}
+            />
+          ))}
         </div>
-        <ClinicReviews reviews={clinic.reviews} />
-      </div>
 
+        <ClinicReviews reviews={reviews} />
+
+      </div>
     </div>
   );
 }

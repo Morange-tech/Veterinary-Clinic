@@ -1,4 +1,21 @@
+import apiClient from "./apiClient";
+
+// Get all clinics
+
 export const getClinics = async () => {
+  const response = await apiClient.get("/clinics");
+  return response.data;
+};
+
+// Get single clinic details (vets, address, phone, etc.)
+export const getClinicDetails = async (clinicId) => {
+  const response = await apiClient.get(
+    `/clinics/${clinicId}`
+  );
+  return response.data;
+};
+
+/* export const getClinics = async () => {
   return [
     {
       id: 1,
@@ -73,9 +90,9 @@ export const getClinicDetails = async (clinicId) => {
       },
     ],
   };
-};
+}; */
 
-export const getClinicReviews = async () => {
+/* export const getClinicReviews = async () => {
   return {
   id: clinicId,
   name: "VetCare Douala Akwa",
@@ -112,4 +129,4 @@ export const getClinicReviews = async () => {
     },
   ],
 };
-}
+} */

@@ -34,7 +34,8 @@ import OrderDetails from './pages/client/shop/OrderDetails.jsx'
 import Notifications from './pages/client/Notifications.jsx'
 
 // Admin Pages
-/* import AdminDashboard from './pages/admin/Dashboard.jsx'
+import AdminDashboard from './pages/admin/AdminDashboard.jsx'
+/*
 import ClinicManagement from './pages/admin/ClinicManagement.jsx'
 import UserManagement from './pages/admin/UserManagement.jsx'
 import AppointmentsMonitoring from './pages/admin/AppointmentsMonitoring.jsx'
@@ -42,12 +43,15 @@ import OrdersMonitoring from './pages/admin/OrdersMonitoring.jsx'
 import Reports from './pages/admin/Reports.jsx'
  */
 // Clinic Pages
-/* import ClinicDashboard from './pages/clinic/Dashboard.jsx'
-import ServicesManagement from './pages/clinic/ServicesManagement.jsx'
+import ClinicDashboard from './pages/clinic/Dashboard.jsx'
 import AppointmentsManagement from './pages/clinic/AppointmentsManagement.jsx'
+import Veterinarians from './pages/clinic/Veterinarians.jsx'
 import ProductsManagement from './pages/clinic/ProductsManagement.jsx'
-import OrdersManagement from './pages/clinic/OrdersManagement.jsx'
-import Reviews from './pages/clinic/Reviews.jsx' */
+import OrdersManagement from './pages/clinic/OrdersManagement.jsx' 
+//import ServicesManagement from './pages/clinic/ServicesManagement.jsx'
+import SettingsManagement from './pages/clinic/SettingsManagement.jsx'
+import Reviews from './pages/clinic/Reviews.jsx'
+
 // Error Pages
 import UnauthorizedPage from './pages/UnauthorizedPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -86,7 +90,7 @@ function App() {
 
         {/* Client Dashboard */}
         <Route
-          path="/client-dashboard"
+          path="/dashboard"
           element={
               <Dashboard />
           }
@@ -155,18 +159,14 @@ function App() {
         <Route
           path="/shop/products/:id"
           element={
-            <ProtectedRoute requiredRole="client">
               <ProductDetails />
-            </ProtectedRoute>
           }
         />
 
         <Route
           path="/checkout"
           element={
-            <ProtectedRoute requiredRole="client">
               <Checkout  />
-            </ProtectedRoute>
           }
         />
 
@@ -174,9 +174,7 @@ function App() {
         <Route
           path="/orders"
           element={
-            <ProtectedRoute requiredRole="client">
               <Orders />
-            </ProtectedRoute>
           }
         />
 
@@ -224,14 +222,12 @@ function App() {
       </Route>
 
         {/* Admin Routes */}
-        {/* <Route
+        <Route
           path="/admin-dashboard"
           element={
-            <ProtectedRoute requiredRole="admin">
               <AdminDashboard />
-            </ProtectedRoute>
           }
-        /> */}
+        />
         {/* <Route
           path="/admin/clinics"
           element={
@@ -274,51 +270,55 @@ function App() {
         />
 
         {/* Clinic Routes */}
-        {/*<Route
-          path="/clinic-dashboard"
-          element={
-            <ProtectedRoute requiredRole="clinic">
-              <ClinicDashboard />
-            </ProtectedRoute>
-          }
-        />
         <Route
-          path="/clinic/services"
+          path="/clinic/dashboard"
           element={
-            <ProtectedRoute requiredRole="clinic">
-              <ServicesManagement />
-            </ProtectedRoute>
-          }
+            
+              <ClinicDashboard />
+           
+            }
         />
         <Route
           path="/clinic/appointments"
           element={
-            <ProtectedRoute requiredRole="clinic">
-              <AppointmentsManagement />
-            </ProtectedRoute>
+          <AppointmentsManagement />
           }
         />
         <Route
-          path="/clinic/products"
+          path="/clinic/veterinarians"
           element={
-            <ProtectedRoute requiredRole="clinic">
-              <ProductsManagement />
-            </ProtectedRoute>
+          <Veterinarians />
           }
         />
-        <Route
-          path="/clinic/orders"
+          <Route
+            path="/clinic/products"
+            element={
+                <ProductsManagement />
+            }
+          />
+          <Route
+            path="/clinic/orders"
+            element={
+                <OrdersManagement />
+            }
+          />
+          <Route
+            path="/clinic/reviews"
+            element={
+                <Reviews />
+            }
+          />
+          <Route
+          path="/clinic/settings"
           element={
-            <ProtectedRoute requiredRole="clinic">
-              <OrdersManagement />
-            </ProtectedRoute>
+            <SettingsManagement />
           }
-        />
-        <Route
-          path="/clinic/reviews"
+          />
+        {/* <Route
+          path="/clinic/services"
           element={
             <ProtectedRoute requiredRole="clinic">
-              <Reviews />
+              <ServicesManagement />
             </ProtectedRoute>
           }
         /> */}

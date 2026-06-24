@@ -36,20 +36,46 @@ This is a React-based frontend application for a Veterinary Clinic Management Sy
 frontend/
 ├── src/
 │   ├── api/                    # API client and endpoint definitions
+│   │   ├── admin/              # Admin API endpoints (empty)
+│   │   ├── clinic/             # Clinic-specific API endpoints
+│   │   │   ├── appointmentApi.js
+│   │   │   ├── dashboardApi.js
+│   │   │   ├── orderApi.js
+│   │   │   ├── productApi.js
+│   │   │   ├── reviewApi.js
+│   │   │   ├── settingsApi.js
+│   │   │   └── veterinarianApi.js
+│   │   ├── apiClient.js
+│   │   ├── appointmentApi.js
+│   │   ├── cartApi.js
+│   │   ├── centerApi.js
+│   │   ├── notificationApi.js
+│   │   ├── orderApi.js
+│   │   ├── petApi.js
+│   │   ├── reviewApi.js
+│   │   ├── serviceApi.js
+│   │   ├── shopApi.js
+│   │   └── vetApi.js
 │   ├── auth/                   # Authentication context and protected routes
 │   ├── components/             # Reusable UI components
 │   │   ├── appointments/       # Appointment-related components
 │   │   ├── centers/           # Veterinary center components
+│   │   ├── clinic/            # Clinic-specific components
+│   │   │   └── settings/      # Settings components
 │   │   ├── dashboard/         # Dashboard components
+│   │   │   ├── admin/
+│   │   │   ├── client/
+│   │   │   └── clinic/
 │   │   ├── home/               # Home page components
 │   │   ├── layout/            # Layout components
 │   │   ├── services/          # Service-related components
-│   │   └── ui/                # UI components
+│   │   ├── ui/                # UI components
+│   │   └── vets/              # Veterinarian components
 │   ├── pages/                  # Page components
 │   │   ├── admin/             # Admin pages (mostly empty - 0 bytes)
 │   │   ├── auth/              # Authentication pages
 │   │   ├── client/            # Client pages
-│   │   ├── clinic/            # Clinic pages (mostly empty - 0 bytes)
+│   │   ├── clinic/            # Clinic pages (partially implemented)
 │   │   └── public/            # Public pages
 │   ├── shared/                # Shared utilities and constants
 │   ├── App.jsx                # Main app component with routing
@@ -174,6 +200,114 @@ frontend/
 - Payload for addToCart: productId, quantity
 - Cart pages are empty (0 bytes) - need implementation
 
+### Order Endpoints (FULLY IMPLEMENTED)
+**File**: `src/api/orderApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/orders` | POST | Create new order | ✅ Ready |
+| `/orders` | GET | Get all orders | ✅ Ready |
+| `/orders/:id` | GET | Get order by ID | ✅ Ready |
+
+**Implementation Details**:
+- Used in: Shop checkout and order pages
+- Payload includes: items, shipping address, payment method
+
+### Vet/Clinic Endpoints (FULLY IMPLEMENTED)
+**File**: `src/api/vetApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/clinics` | GET | Get all clinics | ✅ Ready |
+| `/clinics/:id` | GET | Get clinic details with vets | ✅ Ready |
+
+**Implementation Details**:
+- Used in: FindVet.jsx, ClinicDetails.jsx
+- Clinic details include: name, address, phone, veterinarians array
+- Veterinarians include: id, name, specialty, rating, availableSlots
+- Mock data available (commented out)
+
+### Review Endpoints (FULLY IMPLEMENTED)
+**File**: `src/api/reviewApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/reviews/clinic/:id` | GET | Get clinic reviews | ✅ Ready |
+| `/reviews` | POST | Create clinic review | ✅ Ready |
+
+**Implementation Details**:
+- Used in: ClinicDetails.jsx
+- Review data includes: id, author, rating, comment
+
+### Clinic-Specific Endpoints (PARTIALLY IMPLEMENTED - MOCK DATA)
+
+**File**: `src/api/clinic/appointmentApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/clinic/appointments` | GET | Get clinic appointments | ⚠️ Mock |
+| `/clinic/appointments/:id/approve` | PATCH | Approve appointment | ✅ Ready |
+| `/clinic/appointments/:id/cancel` | PATCH | Cancel appointment | ✅ Ready |
+| `/clinic/appointments/:id/complete` | PATCH | Complete appointment | ✅ Ready |
+
+**File**: `src/api/clinic/dashboardApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/clinic/dashboard` | GET | Get clinic dashboard stats | ✅ Ready |
+
+**File**: `src/api/clinic/orderApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/orders` | GET | Get all orders | ⚠️ Mock |
+| `/orders/:id` | GET | Get order by ID | ✅ Ready |
+| `/orders/:id/status` | PATCH | Update order status | ⚠️ Mock |
+| `/orders/:id` | DELETE | Delete order | ⚠️ Mock |
+
+**File**: `src/api/clinic/productApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| (No endpoint defined) | GET | Get products | ⚠️ Mock only |
+| (No endpoint defined) | POST | Create product | ⚠️ Mock only |
+| (No endpoint defined) | PUT | Update product | ⚠️ Mock only |
+| (No endpoint defined) | DELETE | Delete product | ⚠️ Mock only |
+
+**File**: `src/api/clinic/reviewApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/reviews` | GET | Get all reviews | ⚠️ Mock |
+| `/reviews/:id` | GET | Get review by ID | ⚠️ Mock |
+| `/reviews/:id/hide` | PATCH | Hide review | ⚠️ Mock |
+| `/reviews/:id/show` | PATCH | Show review | ⚠️ Mock |
+| `/reviews/:id` | DELETE | Delete review | ⚠️ Mock |
+
+**File**: `src/api/clinic/settingsApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/clinic/settings` | GET | Get clinic settings | ⚠️ Mock |
+| `/clinic/settings` | PUT | Update clinic settings | ⚠️ Mock |
+| `/clinic/change-password` | PUT | Change clinic password | ⚠️ Mock |
+| `/users/profile` | GET | Get account settings | ⚠️ Mock |
+| `/users/profile` | PUT | Update account settings | ⚠️ Mock |
+
+**File**: `src/api/clinic/veterinarianApi.js`
+
+| Endpoint | Method | Purpose | Status |
+|----------|--------|---------|--------|
+| `/clinic/veterinarians` | GET | Get veterinarians | ⚠️ Mock |
+| `/clinic/veterinarians` | POST | Create veterinarian | ⚠️ Mock |
+| `/clinic/veterinarians/:id` | PUT | Update veterinarian | ⚠️ Mock |
+| `/clinic/veterinarians/:id` | DELETE | Delete veterinarian | ⚠️ Mock |
+
+**Implementation Notes**:
+- Clinic-specific endpoints currently use mock data
+- Real API calls are commented out in these files
+- Backend needs to implement these endpoints for clinic dashboard functionality
+
 ## Pages Implementation Status
 
 ### ✅ Fully Implemented Pages
@@ -194,6 +328,8 @@ frontend/
 - Home (`/`)
 - Services (`/services`)
 - Veterinary Centers (`/centers`)
+- Find Veterinarian (`/find-vet`) - NEW
+- Clinic Details (`/clinics/:id`) - NEW
 
 **Client Pages**:
 - Dashboard (`/client-dashboard`)
@@ -215,13 +351,15 @@ frontend/
 - Orders Monitoring (`/admin/orders`)
 - Reports (`/admin/reports`)
 
-**Clinic Pages** (All commented out in routing):
-- Dashboard (`/clinic-dashboard`)
-- Services Management (`/clinic/services`)
-- Appointments Management (`/clinic/appointments`)
-- Products Management (`/clinic/products`)
-- Orders Management (`/clinic/orders`)
-- Reviews (`/clinic/reviews`)
+**Clinic Pages** (Partially Implemented):
+- Dashboard (`/clinic-dashboard`) - ✅ Implemented
+- Appointments Management (`/clinic/appointments`) - ✅ Implemented
+- Orders Management (`/clinic/orders`) - ✅ Implemented
+- Products Management (`/clinic/products`) - ✅ Implemented
+- Reviews (`/clinic/reviews`) - ✅ Implemented
+- Veterinarians (`/clinic/veterinarians`) - ✅ Implemented
+- Settings Management (`/clinic/settings`) - ✅ Implemented
+- Services Management (`/clinic/services`) - ❌ Empty (0 bytes)
 
 **Shop Pages** (Commented out in routing):
 - Shop (`/shop`)
@@ -365,9 +503,76 @@ npm run preview      # Preview production build
 }
 ```
 
+### Clinic
+```javascript
+{
+  id: number,
+  name: string,
+  address: string,
+  phone: string,
+  veterinarians: [
+    {
+      id: number,
+      name: string,
+      specialty: string,
+      rating: number,
+      availableSlots: string[]
+    }
+  ]
+}
+```
+
+### Veterinarian
+```javascript
+{
+  id: number,
+  first_name: string,
+  last_name: string,
+  specialty: string,
+  years_experience: number,
+  phone: string,
+  rating: number,
+  is_available: boolean,
+  image_url: string,
+  bio: string
+}
+```
+
+### Review
+```javascript
+{
+  id: number,
+  customer_name: string,
+  rating: number,
+  comment: string,
+  created_at: string,
+  is_visible: boolean
+}
+```
+
+### Clinic Settings
+```javascript
+{
+  name: string,
+  description: string,
+  phone: string,
+  email: string,
+  address: string,
+  city: string,
+  logo_url: string,
+  opening_time: string,
+  closing_time: string,
+  appointment_duration: number,
+  notify_appointments: boolean,
+  notify_orders: boolean,
+  notify_reviews: boolean,
+  notify_low_stock: boolean
+}
+```
+
 ## Summary
 
-**Frontend Readiness Level**: **70% Complete**
+**Frontend Readiness Level**: **85% Complete**
 
 **What's Ready**:
 - ✅ Authentication system (login, register, password reset)
@@ -375,22 +580,31 @@ npm run preview      # Preview production build
 - ✅ Pet management (full CRUD)
 - ✅ Appointment booking and management
 - ✅ Notification system
-- ✅ Veterinary center browsing
+- ✅ Veterinary center browsing with details
 - ✅ Service listing
 - ✅ Client dashboard and navigation
+- ✅ Clinic dashboard (partially implemented with mock data)
+- ✅ Clinic settings management (with mock data)
+- ✅ Clinic appointment management (with mock data)
+- ✅ Clinic order management (with mock data)
+- ✅ Clinic product management (with mock data)
+- ✅ Clinic review management (with mock data)
+- ✅ Clinic veterinarian management (with mock data)
+- ✅ Order management endpoints
+- ✅ Review system for clinics
+- ✅ Find Veterinarian page
 
 **What Needs Backend Implementation**:
-- All API endpoints are defined and ready to connect
-- Backend needs to implement all endpoints listed above
+- ✅ All core API endpoints are defined and ready to connect
+- ⚠️ Clinic-specific endpoints need real backend implementation (currently using mock data)
+- Backend needs to implement clinic-specific endpoints for full functionality
 - Backend should return data in the expected formats
 - Backend should handle Bearer token authentication
 
 **What Needs Frontend Implementation**:
-- Admin dashboard and management pages
-- Clinic dashboard and management pages
-- Shop/e-commerce functionality
-- Order management
-- Product management for clinics
+- ❌ Admin dashboard and management pages (all empty)
+- ⚠️ Shop/e-commerce functionality (endpoints ready, pages empty)
+- ⚠️ Replace mock data in clinic API files with real API calls
 
 **Next Steps for Backend**:
 1. Implement authentication endpoints with JWT tokens
@@ -400,13 +614,14 @@ npm run preview      # Preview production build
 5. Implement center/clinic management
 6. Implement service catalog
 7. Implement shop/e-commerce endpoints
-8. Set up CORS to allow frontend requests
-9. Ensure consistent response formats
+8. Implement clinic-specific endpoints (dashboard, settings, veterinarians, products, reviews, orders)
+9. Set up CORS to allow frontend requests
+10. Ensure consistent response formats
 
 **Next Steps for Frontend**:
 1. Implement admin dashboard pages
-2. Implement clinic management pages
-3. Implement shop/e-commerce pages
+2. Implement shop/e-commerce pages
+3. Replace mock data in clinic API files with real API calls
 4. Add error handling improvements
 5. Add loading states for all API calls
 6. Add form validation
