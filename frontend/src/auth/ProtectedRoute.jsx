@@ -1,11 +1,12 @@
 import { Navigate } from 'react-router-dom'
-import { useAuth } from './useAuth'
+// Comme ils sont dans le même dossier, l'importation relative s'écrit ainsi :
+import { useAuth } from './AuthProvider' 
 
 export default function ProtectedRoute({ children, requiredRole = null }) {
   const { isAuthenticated, user, loading } = useAuth()
 
   if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Loading...</div>
+    return <div className="flex items-center justify-center min-h-screen bg-slate-50">Loading...</div>
   }
 
   if (!isAuthenticated) {

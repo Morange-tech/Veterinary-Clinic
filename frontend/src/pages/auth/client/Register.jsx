@@ -15,7 +15,7 @@ export default function ClientRegister() {
     e.preventDefault();
     try {
       await register({ fullName, username, email, password, role: 'client' });
-      navigate('/client-dashboard');
+      navigate('/dashboard');
     } catch (err) {
       // Error handled by context
     }

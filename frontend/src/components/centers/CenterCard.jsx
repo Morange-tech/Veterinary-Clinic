@@ -26,7 +26,7 @@ const CenterCard = ({ center }) => {
       </div>
 
       <Link
-        to={`/appointment?center_id=${center.id}`}
+        to={`/appointments/book?center_id=${center.id}`}
         className="inline-block mt-6 bg-emerald-400 hover:bg-emerald-500 text-white px-6 py-3 rounded-full font-semibold transition"
       >
         Book Appointment

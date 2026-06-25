@@ -2,6 +2,7 @@ import { Bell, CheckCircle, CalendarClock, AlertCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getNotifications } from "../../../api/notificationApi";
+import { Link } from "react-router-dom";
 
 export default function RecentNotifications() {
   const [notifications, setNotifications] = useState([]);
@@ -15,10 +16,13 @@ export default function RecentNotifications() {
       await getNotifications();
 
     setNotifications(
-      data.slice(0, 5)
+      Array.isArray(data)
+        ? data.slice(0, 5)
+        : []
     );
   } catch (error) {
     console.error(error);
+    setNotifications([]);
   } finally {
     setLoading(false);
   }
@@ -93,7 +97,7 @@ export default function RecentNotifications() {
 
               <p className="text-xs text-slate-500 mt-1">
                 {new Date(
-                  notification.createdAt
+                  notification.CreatedAt
                 ).toLocaleDateString()}
               </p>
             </div>
@@ -133,9 +137,11 @@ export default function RecentNotifications() {
         )}
       </div>
 
-      <button className="mt-5 text-green-600 hover:text-green-700 font-medium">
-        View All Notifications →
-      </button>
+      <Link to="/notifications">
+        <button className="mt-5 text-green-600 hover:text-green-700 font-medium">
+          View All Notifications →
+        </button>
+      </Link>
     </div>
   );
 }

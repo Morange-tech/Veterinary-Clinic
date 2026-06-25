@@ -2,7 +2,6 @@ const categories = [
   "Vaccination",
   "Surgery",
   "Dental Care",
-  "Emergency",
   "Checkup",
 ];
 

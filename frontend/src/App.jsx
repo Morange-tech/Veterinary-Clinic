@@ -25,6 +25,7 @@ import Appointments from './pages/client/Appointments.jsx'
 import BookAppointment from './pages/client/BookAppointment.jsx'
 import Pets from './pages/client/Pets.jsx'
 import AddPet from './pages/client/AddPet.jsx'
+import EditPet from './pages/client/EditPet.jsx'
 import PetDetails from './pages/client/PetDetails.jsx'
 import Shop from './pages/client/shop/Shop.jsx'
 import ProductDetails from './pages/client/shop/ProductDetails.jsx'
@@ -92,7 +93,9 @@ function App() {
         <Route
           path="/dashboard"
           element={
+            <ProtectedRoute requiredRole="client">
               <Dashboard />
+            </ProtectedRoute>
           }
         />
 
@@ -142,7 +145,7 @@ function App() {
           path="/pets/edit/:id"
           element={
             <ProtectedRoute requiredRole="client">
-              <AddPet />
+              <EditPet />
             </ProtectedRoute>
           }
         />

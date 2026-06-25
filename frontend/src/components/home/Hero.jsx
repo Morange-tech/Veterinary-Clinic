@@ -23,9 +23,9 @@ const Hero = () => {
         </p>
 
         <div className="flex flex-wrap justify-center gap-4 mt-8">
-          <button className="bg-emerald-400 hover:bg-emerald-500 text-white px-8 py-3 rounded-full font-semibold transition">
+          <Link to="/appointments/book"><button className="bg-emerald-400 hover:bg-emerald-500 text-white px-8 py-3 rounded-full font-semibold transition">
             Book Appointment
-          </button>
+          </button></Link>
 
           <Link to='/services'><button className="border border-white text-white hover:bg-white hover:text-emerald-500 px-8 py-3 rounded-full font-semibold transition">
             View Services

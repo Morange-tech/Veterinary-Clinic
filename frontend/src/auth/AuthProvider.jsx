@@ -1,7 +1,16 @@
-import { useState, useEffect, createContext } from 'react'
+import { useState, useEffect, createContext, useContext } from 'react'
 import apiClient from '../api/apiClient'
 
 const AuthContext = createContext()
+
+// 🟢 CORRECTION : "public" remplacé par "export" pour du vrai JavaScript
+export function useAuth() {
+  const context = useContext(AuthContext)
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider')
+  }
+  return context
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -9,6 +18,7 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(null)
 
   useEffect(() => {
+    // 🟢 CORRECTION : Lettre parasite "a" supprimée de l'effet
     const token = localStorage.getItem('auth_token')
     const storedUser = localStorage.getItem('user')
     if (token && storedUser) {
@@ -26,8 +36,9 @@ export function AuthProvider({ children }) {
     setError(null)
     setLoading(true)
     try {
-      const { data } = await apiClient.post('/auth/login', credentials)
-      const { token, user: userData } = data
+      const response = await apiClient.post('/auth/login', credentials)
+      const token = response.data.data.token
+      const userData = response.data.data.user
 
       localStorage.setItem('auth_token', token)
       localStorage.setItem('user', JSON.stringify(userData))
@@ -48,8 +59,9 @@ export function AuthProvider({ children }) {
     setError(null)
     setLoading(true)
     try {
-      const { data: response } = await apiClient.post('/auth/register', data)
-      const { token, user: userData } = response
+      const response = await apiClient.post('/auth/register', data)
+      const token = response.data.data.token
+      const userData = response.data.data.user
 
       localStorage.setItem('auth_token', token)
       localStorage.setItem('user', JSON.stringify(userData))

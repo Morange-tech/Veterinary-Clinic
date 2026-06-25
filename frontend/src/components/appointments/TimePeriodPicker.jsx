@@ -31,7 +31,8 @@ export default function TimePeriodPicker({
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
-        {periods.map((period) => (
+        {Array.isArray(periods) &&
+          periods.map((period) => (
           <button
             key={period.id}
             type="button"

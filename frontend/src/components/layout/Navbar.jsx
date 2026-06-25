@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Menu, X, Home, LayoutDashboard, Stethoscope, ShoppingCart, Info, Mail, LogIn } from "lucide-react";
+import { Menu, X, Home, LayoutDashboard, Stethoscope, ShoppingCart, LogOut, Info, Mail, LogIn } from "lucide-react";
 import { Link } from "react-router-dom";
-
+import {useAuth} from "../../auth/AuthProvider";
 const navLinks = [
     { label: "Home", href: "/", icon: Home },
     { label: "Dashboard", href: "dashboard", icon: LayoutDashboard },
@@ -12,6 +12,7 @@ const navLinks = [
   ];
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated, logout } = useAuth(); 
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
@@ -53,18 +54,32 @@ const Navbar = () => {
               })}
             </div>
 
-            {/* Desktop Login Button */}
-            <div className="hidden md:flex items-center gap-3">
-              <button className="flex items-center gap-2 bg-white text-emerald-600 px-6 py-2 rounded-full font-semibold hover:bg-emerald-50 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5">
-                <LogIn size={18} />
-                <span>Login</span>
-              </button>
+            {/* Desktop Login / Logout Button */}
+            <div className="hidden lg:flex items-center gap-3">
+              {isAuthenticated ? (
+                /* Affiché sur ordinateur si l'utilisateur est connecté */
+                <button 
+                  onClick={logout}
+                  className="flex items-center gap-2 bg-white text-red-600 px-6 py-2 rounded-full font-semibold border border-red-50 hover:bg-red-50 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                >
+                  <LogOut size={18} />
+                  <span>Logout</span>
+                </button>
+              ) : (
+                /* Affiché sur ordinateur si l'utilisateur est déconnecté */
+                <Link to="/login">
+                  <button className="flex items-center gap-2 bg-white text-emerald-600 px-6 py-2 rounded-full font-semibold hover:bg-emerald-50 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5">
+                    <LogIn size={18} />
+                    <span>Login</span>
+                  </button>
+                </Link>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
             <button
               onClick={toggleMobileMenu}
-              className="md:hidden p-2 rounded-lg text-white hover:bg-white/20 transition-all duration-300"
+              className="lg:hidden p-2 rounded-lg text-white hover:bg-white/20 transition-all duration-300"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
@@ -92,12 +107,26 @@ const Navbar = () => {
               );
             })}
 
-            {/* Mobile Login Button */}
+            {/* Mobile Login / Logout Section */}
             <div className="pt-4 border-t border-gray-200 mt-4">
-              <button className="w-full flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
-                <LogIn size={20} />
-                <span>Login</span>
-              </button>
+              {isAuthenticated ? (
+                /* Affiché si l'utilisateur est connecté */
+                <button 
+                  onClick={logout}
+                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-red-100 hover:-translate-y-0.5"
+                >
+                  <LogOut size={20} />
+                  <span>Logout</span>
+                </button>
+              ) : (
+                /* Affiché si l'utilisateur est déconnecté */
+                <Link to="/login" className="block w-full">
+                  <button className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-emerald-100 hover:-translate-y-0.5">
+                    <LogIn size={20} />
+                    <span>Login</span>
+                  </button>
+                </Link>
+              )}
             </div>
           </div>
         </div>

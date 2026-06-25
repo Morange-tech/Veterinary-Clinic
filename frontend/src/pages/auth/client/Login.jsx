@@ -13,7 +13,7 @@ export default function ClientLogin() {
     e.preventDefault();
     try {
       await login({ username, password });
-      navigate('/client-dashboard');
+      navigate('/dashboard');
     } catch (err) {
       // Error handled by context
     }

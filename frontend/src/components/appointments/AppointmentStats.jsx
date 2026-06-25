@@ -1,7 +1,8 @@
 export default function AppointmentStats({ stats }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-      {stats.map((item) => {
+      {Array.isArray(stats) &&
+      stats.map((item) => {
         const Icon = item.icon;
 
         return (
