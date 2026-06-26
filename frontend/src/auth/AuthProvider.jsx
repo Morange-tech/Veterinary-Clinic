@@ -59,6 +59,7 @@ export function AuthProvider({ children }) {
     setError(null)
     setLoading(true)
     try {
+      console.log("Post send ")
       const response = await apiClient.post('/auth/register', data)
       const token = response.data.data.token
       const userData = response.data.data.user

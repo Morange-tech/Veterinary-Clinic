@@ -20,17 +20,22 @@ export default function ProductsManagement() {
   const [category, setCategory] = useState("");
   const [stockFilter, setStockFilter] = useState("");
 
+  const loadProducts = async () => {
+    const data = await getProducts();
+    setProducts(data);
+  };
+
   useEffect(() => {
-    loadProducts();
-  }, []);
-
-  const loadProducts =
-    async () => {
-      const data =
-        await getProducts();
-
-      setProducts(data);
+    let cancelled = false;
+    const fetchProducts = async () => {
+      const data = await getProducts();
+      if (!cancelled) setProducts(data);
     };
+    fetchProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filtered = products.filter(
     (product) => {
@@ -99,37 +104,26 @@ export default function ProductsManagement() {
 
   return (
     <DashboardLayout>
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold">
-          Products
-        </h1>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Products</h1>
+          <p className="text-slate-500 mt-1">Manage clinic inventory</p>
+        </div>
 
-        <p className="text-slate-500">
-          Manage clinic inventory
-        </p>
+        <button
+          onClick={() => {
+            setSelectedProduct(null);
+            setModalOpen(true);
+          }}
+          className="self-start flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-medium shadow-sm shadow-emerald-200 active:scale-[0.98] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+        >
+          <span>+</span>
+          Add Product
+        </button>
       </div>
 
       <div className="space-y-6">
-        <ProductStats
-          products={products}
-        />
-
-        <div className="flex justify-end">
-          <button
-            onClick={() => {
-              setSelectedProduct(null);
-              setModalOpen(true);
-            }}
-            className="
-            bg-emerald-600
-            text-white
-            px-5 py-3
-            rounded-xl
-          "
-          >
-            Add Product
-          </button>
-        </div>
+        <ProductStats products={products} />
 
         <ProductFilters
           search={search}
@@ -140,28 +134,27 @@ export default function ProductsManagement() {
           setStockFilter={setStockFilter}
         />
 
-        <div
-          className="
-          grid
-          md:grid-cols-2
-          xl:grid-cols-3
-          gap-6
-        "
-        >
-          {filtered.map(
-            (product) => (
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filtered.length === 0 ? (
+            <div className="col-span-full py-12 text-center bg-white rounded-2xl border border-slate-100 shadow-sm">
+              <p className="text-slate-500 font-medium text-sm">No products found</p>
+              <p className="text-slate-400 text-xs mt-1">Try adjusting your filters</p>
+            </div>
+          ) : (
+            filtered.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 onEdit={() => handleEdit(product)}
                 onDelete={() => handleDelete(product.id)}
               />
-            )
+            ))
           )}
         </div>
       </div>
 
       <ProductFormModal
+        key={selectedProduct ? `product-${selectedProduct.id}` : "new-product"}
         isOpen={modalOpen}
         product={selectedProduct}
         onClose={() => {

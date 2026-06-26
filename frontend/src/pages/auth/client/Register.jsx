@@ -14,6 +14,7 @@ export default function ClientRegister() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      console.log("Click")
       await register({ fullName, username, email, password, role: 'client' });
       navigate('/dashboard');
     } catch (err) {
@@ -113,6 +114,7 @@ export default function ClientRegister() {
 
             {/* Bouton d'inscription */}
             <button
+              
               type="submit"
               disabled={loading}
               className="w-full bg-[#5cb895] hover:bg-[#4ba382] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-full mt-2 transition-colors duration-200 shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#5cb895]"

@@ -17,13 +17,16 @@ export default function OrdersManagement() {
   const [selectedOrder, setSelectedOrder] = useState(null);
 
   useEffect(() => {
-    loadOrders();
+    let cancelled = false;
+    const fetchOrders = async () => {
+      const data = await getOrders();
+      if (!cancelled) setOrders(data);
+    };
+    fetchOrders();
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  const loadOrders = async () => {
-    const data = await getOrders();
-    setOrders(data);
-  };
 
   const handleStatusUpdate = async (
     orderId,
@@ -64,11 +67,11 @@ export default function OrdersManagement() {
 
   return (
     <DashboardLayout>
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold">Orders</h1>
-        <p className="text-slate-500">
-          Manage customer orders
-        </p>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Orders</h1>
+          <p className="text-slate-500 mt-1">Manage customer orders</p>
+        </div>
       </div>
 
       <div className="space-y-6">
@@ -88,6 +91,7 @@ export default function OrdersManagement() {
       </div>
 
       <OrderDetailsModal
+        key={selectedOrder ? `order-${selectedOrder.id}` : "new-order"}
         isOpen={!!selectedOrder}
         order={selectedOrder}
         onClose={() => setSelectedOrder(null)}

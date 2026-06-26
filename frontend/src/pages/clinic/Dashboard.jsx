@@ -16,8 +16,8 @@ import RecentOrders from "../../components/dashboard/clinic/RecentOrders";
 import RecentReviews from "../../components/dashboard/clinic/RecentReviews";
 import DashboardLayout from "../../components/dashboard/clinic/DashboardLayout";
 import SkeletonLoader from "../../components/dashboard/clinic/SkeletonLoader";
-import { Await } from "react-router-dom";
-import { getDashboardStats } from "../../api/clinic/dashboardApi";
+// import { Await } from "react-router-dom";
+// import { getDashboardStats } from "../../api/clinic/dashboardApi";
 
 export default function Dashboard() {
   const [dashboard, setDashboard] = useState(null);
@@ -128,21 +128,20 @@ export default function Dashboard() {
   }
 
   return (
-    <DashboardLayout className="bg-green-100">
+    <DashboardLayout>
       {/* PAGE HEADER WITH BREADCRUMB */}
-      <div className="mb-8 flex items-start justify-between">
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3 mb-2">
-          </div>
-          <p className="text-gray-500">Veterinary Clinic Overview & Management</p>
-          <p className="text-sm text-gray-400 mt-1">Last updated: Just now</p>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
+          <p className="text-slate-500 mt-1">Veterinary Clinic Overview & Management</p>
+          <p className="text-xs text-slate-400 mt-1">Last updated: Just now</p>
         </div>
 
         {/* Refresh Button */}
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-all duration-300 font-medium disabled:opacity-50"
+          className="flex items-center self-start gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-medium shadow-sm shadow-emerald-200 disabled:opacity-60 active:scale-[0.98] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
         >
           <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} />
           {refreshing ? "Updating..." : "Refresh"}
@@ -151,14 +150,14 @@ export default function Dashboard() {
 
       {/* ERROR STATE */}
       {error && (
-        <div className="mb-8 p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3 animate-in fade-in slide-in-from-top">
+        <div className="mb-8 p-4 rounded-2xl bg-red-50 border border-red-100 flex items-start gap-3 animate-in fade-in slide-in-from-top">
           <AlertCircle className="text-red-600 flex-shrink-0 mt-0.5" size={20} />
-          <div>
+          <div className="flex-1">
             <h3 className="font-semibold text-red-900">Error Loading Dashboard</h3>
             <p className="text-red-700 text-sm mt-1">{error}</p>
             <button
               onClick={handleRefresh}
-              className="mt-3 text-sm font-medium text-red-600 hover:text-red-700 underline"
+              className="mt-3 text-sm font-medium text-red-700 hover:text-red-800 underline-offset-2 hover:underline"
             >
               Try again
             </button>
@@ -238,9 +237,9 @@ export default function Dashboard() {
       </div>
 
       {/* QUICK ACTIONS SECTION */}
-      <div className="mt-6 p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 to-blue-500/10 border border-emerald-200/50">
-        <h3 className="font-bold text-gray-900 mb-4">Quick Actions</h3>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="mt-8 bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+        <h3 className="text-lg font-semibold text-slate-900 mb-4">Quick Actions</h3>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: "Schedule Appointment", href: "#" },
             { label: "Add Product", href: "#" },
@@ -250,7 +249,7 @@ export default function Dashboard() {
             <a
               key={action.label}
               href={action.href}
-              className="px-4 py-3 rounded-xl bg-white hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 font-medium text-sm text-gray-700 transition-all duration-300 hover:shadow-md"
+              className="px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-sm font-medium text-slate-700 transition-all duration-200 shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               {action.label}
             </a>

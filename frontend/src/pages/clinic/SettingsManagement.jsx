@@ -5,7 +5,6 @@ import DashboardLayout from "../../components/dashboard/clinic/DashboardLayout";
 import ClinicSettingsCard from "../../components/clinic/settings/ClinicSettingsCard";
 import BusinessSettingsCard from "../../components/clinic/settings/BusinessSettingsCard";
 import NotificationSettingsCard from "../../components/clinic/settings/NotificationSettingsCard";
-import SecuritySettingsCard from "../../components/clinic/settings/AccountSettingsCard";
 import AccountSettingsCard from "../../components/clinic/settings/AccountSettingsCard";
 
 import {
@@ -17,26 +16,24 @@ import {
 } from "../../api/clinic/settingsApi";
 
 export default function SettingsManagement() {
-
   const [settings, setSettings] = useState(null);
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    loadSettings();
+    let cancelled = false;
+    const fetchSettings = async () => {
+      const clinic = await getClinicSettings();
+      const account = await getAccountSettings();
+      if (!cancelled) {
+        setSettings(clinic);
+        setUser(account);
+      }
+    };
+    fetchSettings();
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  const loadSettings =
-  async () => {
-
-    const clinic =
-      await getClinicSettings();
-
-    const account =
-      await getAccountSettings();
-
-    setSettings(clinic);
-    setUser(account);
-  };
 
   const handleProfileChange =
     (e) => {
@@ -83,55 +80,29 @@ export default function SettingsManagement() {
 
   return (
     <DashboardLayout>
-
       <div className="mb-8">
-        <h1 className="text-4xl font-bold">
-          Settings
-        </h1>
-
-        <p className="text-slate-500">
-          Clinic Configuration
-        </p>
+        <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Settings</h1>
+        <p className="text-slate-500 mt-1">Clinic configuration</p>
       </div>
 
       <div className="space-y-6">
+        <ClinicSettingsCard settings={settings} onChange={handleChange} />
 
-        <ClinicSettingsCard
-          settings={settings}
-          onChange={handleChange}
-        />
+        <BusinessSettingsCard settings={settings} onChange={handleChange} />
 
-        <BusinessSettingsCard
-          settings={settings}
-          onChange={handleChange}
-        />
+        <NotificationSettingsCard settings={settings} setSettings={setSettings} />
 
-        <NotificationSettingsCard
-          settings={settings}
-          setSettings={setSettings}
-        />
-
-        <AccountSettingsCard
-            user={user}
-            onProfileChange={
-                handleProfileChange
-            }
-            onPasswordChange={
-                changePassword
-            }
-        />
+        <AccountSettingsCard user={user} onProfileChange={handleProfileChange} onPasswordChange={changePassword} />
 
         <div className="flex justify-end">
           <button
             onClick={handleSave}
-            className=" bg-emerald-600 text-white px-6 py-3 rounded-xl "
+            className="px-6 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-medium shadow-sm shadow-emerald-200 active:scale-[0.98] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
           >
             Save Settings
           </button>
         </div>
-
       </div>
-
     </DashboardLayout>
   );
 }
