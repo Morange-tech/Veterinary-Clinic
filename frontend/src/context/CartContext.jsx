@@ -22,6 +22,14 @@ export const CartProvider = ({ children }) => {
 
   // Synchronisation globale avec le serveur
   const refresh = useCallback(async () => {
+    // 🟢 CONDITION DE SÉCURITÉ : Bloque la requête si aucun token n'existe localement
+    const token = localStorage.getItem("auth_token");
+    if (!token) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       const data = await cartApi.getCart();
@@ -33,6 +41,7 @@ export const CartProvider = ({ children }) => {
     }
   }, []);
 
+  // Déclenche le rafraîchissement au montage de l'application
   useEffect(() => {
     refresh();
   }, [refresh]);
@@ -101,7 +110,7 @@ export const CartProvider = ({ children }) => {
     [items, toast]
   );
 
-  // ✅ DEPLACÉ ICI : Déclaration de removeItem avant son utilisation
+  // ✅ Placé ici pour éviter l'erreur ReferenceError
   const removeItem = useCallback(
     async (id) => {
       const prev = items;

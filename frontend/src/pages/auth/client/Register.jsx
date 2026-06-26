@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User, Mail, Lock } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../auth/useAuth';
 
 export default function ClientRegister() {
@@ -28,9 +28,9 @@ export default function ClientRegister() {
       <nav className="bg-[#5cb895] text-white px-6 py-4 flex justify-between items-center shadow-md">
         <div className="text-xl font-semibold tracking-wide">VetCare</div>
         <div className="flex gap-6 font-medium">
-          <a href="#home" className="hover:text-emerald-100 transition-colors">Home</a>
-          <a href="#login" className="hover:text-emerald-100 transition-colors">Login</a>
-          <a href="#register" className="text-emerald-100 underline underline-offset-4 font-semibold">Register</a>
+          <Link to="/" className="hover:text-emerald-100 transition-colors">Home</Link>
+          <Link to="/login" className="hover:text-emerald-100 transition-colors">Login</Link>
+          <Link to="/register" className="hover:text-emerald-100 transition-colors">Register</Link>
         </div>
       </nav>
 

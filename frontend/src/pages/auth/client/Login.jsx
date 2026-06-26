@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User, Lock } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../auth/useAuth';
 
 export default function ClientLogin() {
@@ -33,9 +33,9 @@ export default function ClientLogin() {
       <nav className="relative z-10 bg-[#5cb895] text-white px-6 py-4 flex justify-between items-center shadow-md">
         <div className="text-xl font-semibold tracking-wide">VetCare</div>
         <div className="flex gap-6 font-medium">
-          <a href="#home" className="hover:text-emerald-100 transition-colors">Home</a>
-          <a href="#login" className="hover:text-emerald-100 transition-colors">Login</a>
-          <a href="#register" className="hover:text-emerald-100 transition-colors">Register</a>
+          <Link to="/" className="hover:text-emerald-100 transition-colors">Home</Link>
+          <Link to="/login" className="hover:text-emerald-100 transition-colors">Login</Link>
+          <Link to="/register" className="hover:text-emerald-100 transition-colors">Register</Link>
         </div>
       </nav>
 
