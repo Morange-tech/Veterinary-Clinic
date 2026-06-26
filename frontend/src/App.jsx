@@ -237,7 +237,7 @@ function App() {
 
         {/* Admin Routes */}
         <Route
-          path="/admin-dashboard"
+          path="/admin/dashboard"
           element={
               <AdminDashboard />
           }

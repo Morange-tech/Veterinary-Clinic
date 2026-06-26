@@ -103,9 +103,9 @@ export default function ClientLogin() {
           {/* Footer Link */}
           <p className="text-gray-600 text-sm mt-6 font-medium">
             Don't have an account?{' '}
-            <a href="/client-register" className="text-[#5cb895] hover:underline font-semibold ml-1">
+            <Link to="/client-register" className="text-[#5cb895] hover:underline font-semibold ml-1">
               Create Account
-            </a>
+            </Link>
           </p>
 
         </div>
