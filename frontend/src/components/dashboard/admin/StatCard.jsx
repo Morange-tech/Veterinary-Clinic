@@ -10,35 +10,31 @@ const bgColors = {
 };
 
 const iconColors = {
-  teal: "text-teal-600",
-  blue: "text-blue-600",
-  amber: "text-amber-600",
-  purple: "text-purple-600",
-  pink: "text-pink-600",
-  emerald: "text-emerald-600",
+  teal: "text-teal-700",
+  blue: "text-blue-700",
+  amber: "text-amber-700",
+  purple: "text-purple-700",
+  pink: "text-pink-700",
+  emerald: "text-emerald-700",
 };
 
-export default function StatCard({ icon: Icon, title, value, subtitle, trend, trendValue, bgColor }) {
+export default function StatCard({ icon, title, value, subtitle, trend, trendValue, bgColor }) {
+  const Icon = icon;
   return (
-    <div className="bg-white rounded-2xl p-3 sm:p-4 md:p-5 border border-gray-100 hover:shadow-md transition-all duration-300 flex flex-col gap-1 sm:gap-2">
-      {/* Icon */}
-      <div className={`${bgColors[bgColor]} w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-2xl flex items-center justify-center mb-1`}>
-        <Icon className={`${iconColors[bgColor]} w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6`} />
+    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-2">
+      <div className={`${bgColors[bgColor]} w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center mb-1`}>
+        <Icon className={`${iconColors[bgColor]} w-5 h-5 sm:w-6 sm:h-6`} strokeWidth={2} />
       </div>
 
-      {/* Title */}
-      <p className="text-gray-500 text-[10px] sm:text-xs font-medium leading-tight">{title}</p>
+      <p className="text-slate-500 text-xs font-medium leading-tight">{title}</p>
 
-      {/* Value */}
-      <h3 className="text-base sm:text-xl md:text-2xl font-bold text-gray-900 leading-tight truncate">{value}</h3>
+      <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 leading-tight tracking-tight truncate">{value}</h3>
 
-      {/* Subtitle */}
-      {subtitle && <p className="text-gray-400 text-[10px] sm:text-xs">{subtitle}</p>}
+      {subtitle && <p className="text-slate-400 text-xs">{subtitle}</p>}
 
-      {/* Trend */}
       {trend && (
-        <div className={`flex items-center gap-1 text-[10px] sm:text-xs font-semibold mt-1 ${trend === "up" ? "text-emerald-600" : "text-red-500"}`}>
-          {trend === "up" ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+        <div className={`flex items-center gap-1 text-xs font-semibold mt-0.5 ${trend === "up" ? "text-emerald-600" : "text-red-500"}`}>
+          {trend === "up" ? <TrendingUp size={12} strokeWidth={2} /> : <TrendingDown size={12} strokeWidth={2} />}
           <span className="truncate">{trendValue}</span>
         </div>
       )}

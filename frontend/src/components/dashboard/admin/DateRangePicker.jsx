@@ -5,15 +5,6 @@ function toInputValue(date) {
   return date.toISOString().split("T")[0]; // "YYYY-MM-DD"
 }
 
-function formatLabel(dateStr) {
-  if (!dateStr) return "";
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 export default function DateRangePicker({ onChange }) {
   const today = new Date();
 
@@ -30,25 +21,25 @@ export default function DateRangePicker({ onChange }) {
   };
 
   return (
-    <div className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl shadow-sm shrink-0">
-      <CalendarDays size={15} className="text-teal-600 shrink-0" />
+    <div className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl shadow-sm shrink-0 focus-within:ring-2 focus-within:ring-teal-500 focus-within:border-teal-500 transition-all duration-200">
+      <CalendarDays size={15} className="text-teal-600 shrink-0" strokeWidth={2} />
 
       <input
         type="date"
         value={start}
         max={end}
         onChange={(e) => { setStart(e.target.value); handleChange(e.target.value, end); }}
-        className="text-sm font-medium text-gray-700 bg-transparent border-none outline-none cursor-pointer"
+        className="text-sm font-medium text-slate-700 bg-transparent border-none outline-none cursor-pointer"
       />
 
-      <span className="text-gray-400 text-sm">–</span>
+      <span className="text-slate-400 text-sm">–</span>
 
       <input
         type="date"
         value={end}
         min={start}
         onChange={(e) => { setEnd(e.target.value); handleChange(start, e.target.value); }}
-        className="text-sm font-medium text-gray-700 bg-transparent border-none outline-none cursor-pointer"
+        className="text-sm font-medium text-slate-700 bg-transparent border-none outline-none cursor-pointer"
       />
     </div>
   );

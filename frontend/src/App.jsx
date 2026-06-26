@@ -38,13 +38,14 @@ import Notifications from './pages/client/Notifications.jsx'
 
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
-/*
-import ClinicManagement from './pages/admin/ClinicManagement.jsx'
+import ClinicsManagement from './pages/admin/ClinicsManagement.jsx'
+import AdminClinicDetails from './pages/admin/AdminClinicDetails.jsx'
+import Products from './pages/admin/Products.jsx'
 import UserManagement from './pages/admin/UserManagement.jsx'
 import AppointmentsMonitoring from './pages/admin/AppointmentsMonitoring.jsx'
 import OrdersMonitoring from './pages/admin/OrdersMonitoring.jsx'
 import Reports from './pages/admin/Reports.jsx'
- */
+import Settings from './pages/admin/Settings.jsx'
 // Clinic Pages
 import ClinicDashboard from './pages/clinic/Dashboard.jsx'
 import AppointmentsManagement from './pages/clinic/AppointmentsManagement.jsx'
@@ -242,44 +243,52 @@ function App() {
               <AdminDashboard />
           }
         />
-        {/* <Route
+        <Route
           path="/admin/clinics"
           element={
-            <ProtectedRoute requiredRole="admin">
-              <ClinicManagement />
-            </ProtectedRoute>
+              <ClinicsManagement />
           }
-        /> */}
-        {/* <Route
+        />
+        <Route
+          path="/admin/clinics/:id"
+          element={
+              <AdminClinicDetails />
+          }
+        />
+        <Route
+          path="/admin/products"
+          element={
+              <Products />
+          }
+        />
+        <Route
           path="/admin/users"
           element={
-            <ProtectedRoute requiredRole="admin">
               <UserManagement />
-            </ProtectedRoute>
           }
-        /> */}
-        {/* <Route
+        />
+        <Route
           path="/admin/appointments"
           element={
-            <ProtectedRoute requiredRole="admin">
               <AppointmentsMonitoring />
-            </ProtectedRoute>
           }
         />
         <Route
           path="/admin/orders"
           element={
-            <ProtectedRoute requiredRole="admin">
               <OrdersMonitoring />
-            </ProtectedRoute>
           }
         />
         <Route
           path="/admin/reports"
           element={
-            <ProtectedRoute requiredRole="admin">
-              <ReportsDashboard />
-            </ProtectedRoute>
+              <Reports />
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+              <Settings />
           }
         />
 

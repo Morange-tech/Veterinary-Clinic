@@ -1,36 +1,52 @@
 import { useState } from "react";
 import Sidebar from "./Sidebar";
-import Topbar from "./Topbar";
+import TopBar from "./TopBar";
 
 export default function DashboardLayout({ children }) {
-  // État pour ouvrir/fermer la sidebar sur mobile
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+  const toggleMobile = () => setIsMobileOpen((prev) => !prev);
+  const closeMobile = () => setIsMobileOpen(false);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex relative overflow-x-hidden">
-      
-      {/* 1. La Sidebar reçoit l'état et la fonction de fermeture */}
-      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-      
-      {/* 2. ml-0 sur mobile, ml-56 uniquement sur grand écran (md:) */}
-      <div className="flex-1 md:ml-56 flex flex-col min-w-0 transition-all duration-300">
-        
-        {/* 3. Le Topbar reçoit la fonction pour ouvrir le menu mobile */}
-        <Topbar onMenuClick={() => setIsSidebarOpen(true)} />
-        
-        {/* Padding réduit sur mobile (p-4) et normal sur ordinateur (md:p-6) */}
-        <main className="flex-1 p-4 md:p-6 overflow-auto">
+    <div className="min-h-screen bg-slate-50">
+      <Sidebar
+        isOpen={isSidebarOpen}
+        isMobileOpen={isMobileOpen}
+        onCloseMobile={closeMobile}
+      />
+
+      <div
+        className={`min-h-screen flex flex-col transition-all duration-300 ease-in-out ${
+          isSidebarOpen ? "lg:ml-64" : "lg:ml-20"
+        }`}
+      >
+        <TopBar
+          onToggleSidebar={toggleSidebar}
+          onToggleMobile={toggleMobile}
+          isSidebarOpen={isSidebarOpen}
+        />
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto">
           <div className="max-w-[1400px] mx-auto">
             {children}
           </div>
         </main>
+
+        <footer className="border-t border-slate-100 bg-white py-5 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1400px] mx-auto text-sm text-slate-500">
+            <p>&copy; 2026 VetCare Admin. All rights reserved.</p>
+          </div>
+        </footer>
       </div>
 
-      {/* 4. Voile noir transparent en arrière-plan quand la sidebar est ouverte sur mobile */}
-      {isSidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity duration-300"
-          onClick={() => setIsSidebarOpen(false)}
+      {isMobileOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"
+          onClick={closeMobile}
+          aria-hidden="true"
         />
       )}
     </div>

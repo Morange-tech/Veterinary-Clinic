@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   Building2,
@@ -12,133 +11,173 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Menu,
   X,
+  ShieldCheck,
 } from "lucide-react";
+import { NavLink } from "react-router-dom";
 
 const menu = [
-  { label: "Dashboard", icon: LayoutDashboard },
-  { label: "Veterinary Centers", icon: Building2 },
-  { label: "Managers", icon: Users },
-  { label: "Veterinarians", icon: Stethoscope },
-  { label: "Appointments", icon: Calendar },
-  { label: "Products", icon: Package },
-  { label: "Orders", icon: ShoppingCart },
-  { label: "Reviews", icon: Star },
-  { label: "Messages", icon: MessageSquare, badge: 2 },
-  { label: "Reports", icon: BarChart3 },
-  { label: "Settings", icon: Settings },
+  { label: "Dashboard", icon: LayoutDashboard, path: "/admin-dashboard" },
+  { label: "Veterinary Centers", icon: Building2, path: "/admin/clinics" },
+  { label: "Managers", icon: Users, path: "/admin/users" },
+  { label: "Veterinarians", icon: Stethoscope, path: "#" },
+  { label: "Appointments", icon: Calendar, path: "/admin/appointments" },
+  { label: "Products", icon: Package, path: "/admin/products" },
+  { label: "Orders", icon: ShoppingCart, path: "/admin/orders" },
+  { label: "Reviews", icon: Star, path: "#" },
+  { label: "Messages", icon: MessageSquare, badge: 2, path: "#" },
+  { label: "Reports", icon: BarChart3, path: "/admin/reports" },
+  { label: "Settings", icon: Settings, path: "/admin/settings" },
 ];
 
-export default function Sidebar() {
-  const [active, setActive] = useState("Dashboard");
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Close drawer when resizing back to desktop
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth >= 1024) setMobileOpen(false);
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  // Lock body scroll while drawer is open
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [mobileOpen]);
-
-  const handleNavClick = (label) => {
-    setActive(label);
-    setMobileOpen(false);   // auto-close on mobile after selecting
-  };
-
-  /* ── Shared sidebar panel ─────────────────────────────────── */
-  const Panel = () => (
-    <aside className="h-full w-56 bg-gradient-to-b from-teal-900 to-teal-950 text-white flex flex-col overflow-hidden">
-      {/* Logo */}
-      <div className="h-16 flex items-center justify-between px-5 border-b border-teal-800 shrink-0">
-        <h1 className="text-lg font-bold text-emerald-400 tracking-tight">VetCare Admin</h1>
-        {/* Close button — only visible inside the mobile drawer */}
-        <button
-          className="lg:hidden text-teal-300 hover:text-white transition-colors"
-          onClick={() => setMobileOpen(false)}
-          aria-label="Close menu"
-        >
-          <X size={20} />
-        </button>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5 scrollbar-thin">
-        {menu.map((item) => {
-          const Icon = item.icon;
-          const isActive = active === item.label;
-          return (
-            <button
-              key={item.label}
-              onClick={() => handleNavClick(item.label)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium
-                ${isActive
-                  ? "bg-emerald-600 text-white shadow-md"
-                  : "text-teal-100 hover:bg-teal-800/70"
-                }`}
-            >
-              <Icon size={18} className="shrink-0" />
-              <span className="flex-1 text-left truncate">{item.label}</span>
-              {item.badge && (
-                <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shrink-0">
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Logout */}
-      <div className="px-3 pb-4 shrink-0">
-        <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-teal-100 hover:bg-teal-800/70 transition-all duration-200 text-sm font-medium">
-          <LogOut size={18} className="shrink-0" />
-          <span>Logout</span>
-        </button>
-      </div>
-    </aside>
-  );
-
+export default function Sidebar({ isOpen, isMobileOpen, onCloseMobile }) {
   return (
     <>
-      {/* ── Desktop: fixed sidebar, always visible ─────────────── */}
-      <div className="hidden lg:block fixed left-0 top-0 h-screen w-56 z-50">
-        <Panel />
-      </div>
-
-      {/* ── Mobile: floating hamburger button ──────────────────── */}
-      <button
-        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-xl bg-teal-900 text-emerald-400 shadow-lg"
-        onClick={() => setMobileOpen(true)}
-        aria-label="Open menu"
+      {/* Desktop sidebar */}
+      <aside
+        className={`fixed top-0 left-0 h-screen bg-white border-r border-slate-100 hidden lg:flex flex-col shadow-sm z-40 transition-all duration-300 ease-in-out ${
+          isOpen ? "w-64" : "w-20"
+        }`}
       >
-        <Menu size={20} />
-      </button>
+        {/* Logo Section */}
+        <div className="px-6 py-6 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center shadow-md shadow-teal-200 flex-shrink-0">
+              <ShieldCheck className="text-white w-6 h-6" />
+            </div>
+            <div
+              className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                isOpen ? "opacity-100 w-auto" : "opacity-0 w-0"
+              }`}
+            >
+              <h1 className="text-lg font-bold text-slate-900 tracking-tight whitespace-nowrap">VetCare Admin</h1>
+              <p className="text-xs text-slate-500 font-medium whitespace-nowrap">System Console</p>
+            </div>
+          </div>
+        </div>
 
-      {/* ── Mobile: semi-transparent backdrop ──────────────────── */}
-      {mobileOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
+        {/* Navigation */}
+        <nav className="flex-1 px-4 py-5 overflow-y-auto">
+          <div className="space-y-1">
+            {menu.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.label}
+                  to={item.path}
+                  title={item.label}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+                      isActive
+                        ? "bg-teal-50 text-teal-700"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    } ${isOpen ? "" : "justify-center"}`
+                  }
+                >
+                  <Icon size={20} strokeWidth={2} className="flex-shrink-0" />
+                  <span
+                    className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap ${
+                      isOpen ? "opacity-100 w-auto ml-0" : "opacity-0 w-0 ml-0"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                  {item.badge && isOpen && (
+                    <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shrink-0">
+                      {item.badge}
+                    </span>
+                  )}
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
 
-      {/* ── Mobile: slide-in drawer ─────────────────────────────── */}
-      <div
-        className={`lg:hidden fixed top-0 left-0 h-screen w-56 z-50
-          transition-transform duration-300 ease-in-out
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+        {/* Logout Button */}
+        <div className="p-4 border-t border-slate-100">
+          <button
+            title="Logout"
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-all duration-200 font-medium text-sm outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+              isOpen ? "w-full" : "w-full justify-center"
+            }`}
+          >
+            <LogOut size={20} strokeWidth={2} className="flex-shrink-0" />
+            <span
+              className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap ${
+                isOpen ? "opacity-100 w-auto" : "opacity-0 w-0"
+              }`}
+            >
+              Logout
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile sidebar */}
+      <aside
+        className={`fixed top-0 left-0 h-screen w-64 bg-white border-r border-slate-100 flex lg:hidden flex-col shadow-sm z-40 transition-transform duration-300 ease-in-out ${
+          isMobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
-        <Panel />
-      </div>
+        {/* Mobile Header */}
+        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center shadow-md shadow-teal-200">
+              <ShieldCheck className="text-white w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-slate-900 tracking-tight">VetCare Admin</h1>
+              <p className="text-xs text-slate-500 font-medium">System Console</p>
+            </div>
+          </div>
+          <button
+            onClick={onCloseMobile}
+            aria-label="Close menu"
+            className="p-2 rounded-xl hover:bg-slate-100 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+          >
+            <X size={20} className="text-slate-600" strokeWidth={2} />
+          </button>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 px-4 py-5 overflow-y-auto">
+          <div className="space-y-1">
+            {menu.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.label}
+                  to={item.path}
+                  onClick={onCloseMobile}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+                      isActive
+                        ? "bg-teal-50 text-teal-700"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`
+                  }
+                >
+                  <Icon size={20} strokeWidth={2} />
+                  <span className="flex-1 text-left">{item.label}</span>
+                  {item.badge && (
+                    <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shrink-0">
+                      {item.badge}
+                    </span>
+                  )}
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Logout Button */}
+        <div className="p-4 border-t border-slate-100">
+          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-all duration-200 font-medium text-sm outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+            <LogOut size={20} strokeWidth={2} />
+            Logout
+          </button>
+        </div>
+      </aside>
     </>
   );
 }
