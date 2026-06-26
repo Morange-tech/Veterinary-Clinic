@@ -1,148 +1,336 @@
-import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import {
+  Package,
+  Calendar,
+  User,
+  Phone,
+  MapPin,
+  CreditCard,
+  CheckCircle,
+  Truck,
+  NotebookPen,
+  ArrowLeft,
+  Clock,
+} from "lucide-react";
 
+import StatusBadge from "../../../components/shop/StatusBadge";
 import { getOrder } from "../../../api/orderApi";
+
+const PLACEHOLDER = "https://placehold.co/120x120?text=Pet";
+const STORAGE_URL = (
+  import.meta.env.VITE_STORAGE_URL || "http://127.0.0.1:8000/storage/"
+).replace(/\/+$/, "");
+
+const buildImageUrl = (image) => {
+  if (!image) return null;
+  if (image.startsWith("http://") || image.startsWith("https://")) return image;
+  return `${STORAGE_URL}/${image}`;
+};
 
 export default function OrderDetails() {
   const { id } = useParams();
-
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const loadOrder = async () => {
+    let cancelled = false;
+    (async () => {
       try {
-        setLoading(true);
-        setError(null);
-
         const data = await getOrder(id);
-        setOrder(data);
+        if (!cancelled) setOrder(data);
       } catch (err) {
-        console.error(err);
-        setError("Failed to load order");
+        console.error("Failed to load order", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
+    })();
+    return () => {
+      cancelled = true;
     };
-
-    loadOrder();
   }, [id]);
 
   if (loading) {
     return (
-      <div className="flex justify-center py-20">
-        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      <div className="max-w-6xl mx-auto px-6 py-12 animate-pulse">
+        <div className="h-[500px] rounded-3xl bg-slate-200" />
       </div>
     );
   }
 
-  if (error || !order) {
+  if (!order) {
     return (
-      <div className="text-center py-20 text-red-500">
-        {error || "Order not found"}
+      <div className="text-center py-20 px-6">
+        <Package size={80} className="mx-auto text-slate-300" />
+        <h2 className="text-3xl font-bold mt-6 text-slate-900">
+          Order not found
+        </h2>
+        <Link
+          to="/orders"
+          className="inline-flex items-center gap-2 mt-8 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-semibold transition"
+        >
+          <ArrowLeft size={18} />
+          Back to orders
+        </Link>
       </div>
     );
   }
 
-  const subtotal = order.items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  const dateLabel = order.created_at
+    ? new Date(order.created_at).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "—";
 
-  const deliveryFee = order.deliveryFee || 2000;
+  const computedSubtotal =
+    order.items?.reduce(
+      (sum, item) =>
+        sum +
+        Number(item.unit_price || item.price || 0) * Number(item.quantity || 0),
+      0
+    ) ?? 0;
+
+  const subtotal = order.subtotal != null ? Number(order.subtotal) : computedSubtotal;
+  const deliveryFee = Number(order.delivery_fee ?? 0);
+  const total = order.total != null ? Number(order.total) : subtotal + deliveryFee;
+
+  const hasCustomer = !!order.customer;
+  const hasContact = !!(order.phone || order.address);
+  const hasNotes = !!order.notes;
+  const hasTimeline = Array.isArray(order.timeline) && order.timeline.length > 0;
 
   return (
     <div className="bg-slate-50 min-h-screen">
-      <div className="max-w-5xl mx-auto px-6 py-10">
+      <div className="max-w-6xl mx-auto px-6 py-10">
+        <Link
+          to="/orders"
+          className="inline-flex items-center gap-2 text-slate-600 hover:text-emerald-700 font-medium mb-6"
+        >
+          <ArrowLeft size={18} />
+          Back to orders
+        </Link>
 
-        <div className="bg-white rounded-3xl border p-8">
-
-          {/* HEADER */}
-          <div className="flex justify-between items-center mb-8">
-
-            <div>
-              <h1 className="text-3xl font-bold">
-                {order.id}
-              </h1>
-
-              <p className="text-slate-500 mt-2">
-                {new Date(order.date).toLocaleDateString()}
-              </p>
-            </div>
-
-            <span className="bg-green-100 text-green-700 px-4 py-2 rounded-xl">
-              {order.status}
-            </span>
-
-          </div>
-
-          {/* CUSTOMER INFO */}
-          <div className="grid md:grid-cols-2 gap-6 mb-10">
-
-            <div>
-              <h3 className="font-semibold mb-2">Customer</h3>
-              <p>{order.customerName}</p>
-              <p>{order.phone}</p>
-            </div>
-
-            <div>
-              <h3 className="font-semibold mb-2">Delivery Address</h3>
-              <p>{order.address}</p>
-            </div>
-
-          </div>
-
-          {/* ITEMS */}
-          <h2 className="text-2xl font-bold mb-6">
-            Products
-          </h2>
-
-          <div className="space-y-4">
-
-            {order.items.map((item) => (
-              <div
-                key={item.id}
-                className="flex justify-between border-b pb-4"
-              >
-                <div>
-                  <h3 className="font-medium">{item.name}</h3>
-                  <p className="text-slate-500">
-                    Qty: {item.quantity}
-                  </p>
-                </div>
-
-                <span>
-                  FCFA {item.price * item.quantity}
-                </span>
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
+          <div className="flex justify-between items-center flex-wrap gap-6">
+            <div className="flex items-start gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center">
+                <Package className="text-emerald-600" size={26} />
               </div>
-            ))}
-
+              <div>
+                <h1 className="text-3xl lg:text-4xl font-black text-slate-900">
+                  Order #{order.id}
+                </h1>
+                <div className="flex items-center gap-2 mt-3 text-slate-500">
+                  <Calendar size={16} />
+                  {dateLabel}
+                </div>
+              </div>
+            </div>
+            <StatusBadge status={order.status} size="lg" />
           </div>
-
-          {/* TOTAL */}
-          <div className="mt-8 border-t pt-6 space-y-3">
-
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span>FCFA {subtotal}</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Delivery</span>
-              <span>FCFA {deliveryFee}</span>
-            </div>
-
-            <div className="flex justify-between font-bold text-xl">
-              <span>Total</span>
-              <span>FCFA {subtotal + deliveryFee}</span>
-            </div>
-
-          </div>
-
         </div>
 
+        <div className="grid md:grid-cols-2 gap-6 mt-6">
+          {(hasCustomer || hasContact) && (
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
+              <h2 className="font-bold text-2xl mb-6 text-slate-900">
+                Customer information
+              </h2>
+              <div className="space-y-5">
+                {hasCustomer && (
+                  <InfoRow
+                    icon={User}
+                    label="Customer"
+                    value={
+                      typeof order.customer === "string"
+                        ? order.customer
+                        : order.customer?.name || "—"
+                    }
+                  />
+                )}
+                {order.phone && (
+                  <InfoRow icon={Phone} label="Phone" value={order.phone} />
+                )}
+                {order.address && (
+                  <InfoRow icon={MapPin} label="Address" value={order.address} />
+                )}
+                {order.payment_method && (
+                  <InfoRow
+                    icon={CreditCard}
+                    label="Payment method"
+                    value={order.payment_method}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+
+          <div
+            className={`bg-white rounded-3xl border border-slate-200 shadow-sm p-8 ${
+              !(hasCustomer || hasContact) ? "md:col-span-2" : ""
+            }`}
+          >
+            <h2 className="font-bold text-2xl mb-6 text-slate-900">
+              Payment summary
+            </h2>
+            <div className="space-y-4">
+              <Row label="Subtotal" value={`FCFA ${subtotal.toLocaleString()}`} />
+              <Row
+                label="Delivery"
+                value={
+                  deliveryFee > 0
+                    ? `FCFA ${deliveryFee.toLocaleString()}`
+                    : "Calculated at delivery"
+                }
+                muted={deliveryFee === 0}
+              />
+              <hr className="border-slate-200" />
+              <Row
+                label="Total"
+                value={`FCFA ${total.toLocaleString()}`}
+                highlight
+              />
+              <div className="flex items-center gap-3 mt-6 p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-sm">
+                <CheckCircle size={20} className="text-emerald-600" />
+                <span>
+                  Payment will be handled according to clinic policy on
+                  delivery.
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {hasNotes && (
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 mt-6">
+            <div className="flex items-center gap-3 mb-3">
+              <NotebookPen className="text-emerald-600" size={22} />
+              <h2 className="font-bold text-2xl text-slate-900">
+                Delivery notes
+              </h2>
+            </div>
+            <p className="text-slate-700 leading-7 whitespace-pre-line">
+              {order.notes}
+            </p>
+          </div>
+        )}
+
+        {hasTimeline && (
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 mt-6">
+            <div className="flex items-center gap-3 mb-6">
+              <Clock className="text-emerald-600" size={22} />
+              <h2 className="font-bold text-2xl text-slate-900">Timeline</h2>
+            </div>
+            <ol className="relative border-l-2 border-emerald-200 ml-3 space-y-6">
+              {order.timeline.map((evt, idx) => (
+                <li key={idx} className="pl-6">
+                  <span className="absolute -left-[9px] w-4 h-4 rounded-full bg-emerald-600 ring-4 ring-emerald-100" />
+                  <p className="font-semibold text-slate-900 capitalize">
+                    {evt.status || evt.label || "Update"}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {evt.at ? new Date(evt.at).toLocaleString() : "—"}
+                  </p>
+                  {evt.note && (
+                    <p className="text-sm text-slate-600 mt-1">{evt.note}</p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 mt-6">
+          <div className="flex items-center gap-3 mb-6">
+            <Truck className="text-emerald-600" size={22} />
+            <h2 className="text-2xl font-bold text-slate-900">
+              Ordered products
+            </h2>
+          </div>
+          <div className="space-y-5">
+            {order.items?.length > 0 ? (
+              order.items.map((item, idx) => {
+                const imageUrl = buildImageUrl(item.image) || PLACEHOLDER;
+                const lineTotal =
+                  item.line_total != null
+                    ? Number(item.line_total)
+                    : Number(item.unit_price || item.price || 0) *
+                      Number(item.quantity || 0);
+                return (
+                  <div
+                    key={item.id ?? `item-${item.product_id}-${idx}`}
+                    className="flex items-center gap-4 border-b border-slate-100 last:border-b-0 pb-5 last:pb-0"
+                  >
+                    <img
+                      src={imageUrl}
+                      alt={item.name || `Product #${item.product_id}`}
+                      className="w-20 h-20 rounded-2xl object-cover bg-slate-100 flex-shrink-0"
+                      onError={(e) => {
+                        e.currentTarget.src = PLACEHOLDER;
+                      }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-lg text-slate-900">
+                        {item.name || `Product #${item.product_id}`}
+                      </h3>
+                      <p className="text-sm text-slate-500 mt-1">
+                        Quantity: {item.quantity} · Unit price: FCFA{" "}
+                        {Number(item.unit_price || item.price || 0).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-emerald-600">
+                        FCFA {lineTotal.toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-slate-500 text-sm">No items in this order.</p>
+            )}
+          </div>
+        </div>
       </div>
+    </div>
+  );
+}
+
+function InfoRow({ icon: Icon, label, value }) {
+  return (
+    <div className="flex gap-4">
+      <Icon className="text-emerald-600 flex-shrink-0 mt-0.5" size={22} />
+      <div className="min-w-0">
+        <p className="text-xs text-slate-500 font-semibold uppercase">{label}</p>
+        <h3 className="font-semibold text-slate-900 mt-0.5 break-words">
+          {value}
+        </h3>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, value, highlight, muted }) {
+  if (highlight) {
+    return (
+      <div className="flex justify-between items-end text-2xl font-black">
+        <span className="text-slate-900">{label}</span>
+        <span className="text-emerald-600">{value}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="flex justify-between">
+      <span className="text-slate-700">{label}</span>
+      <span
+        className={`font-semibold ${
+          muted ? "text-slate-400 italic" : "text-slate-900"
+        }`}
+      >
+        {value}
+      </span>
     </div>
   );
 }

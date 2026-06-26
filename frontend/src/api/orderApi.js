@@ -1,16 +1,69 @@
 import apiClient from "./apiClient";
+import { buildImageUrl } from "./shopApi";
+
+const unwrap = (res) => res?.data?.data ?? res?.data ?? res;
+
+export const normalizeOrderItem = (raw) => {
+  if (!raw) return null;
+  const image = raw.image || null;
+  const unitPrice = Number(raw.unit_price ?? raw.price ?? 0);
+  const quantity = Number(raw.quantity ?? 1);
+  return {
+    id: raw.id,
+    product_id: raw.product_id,
+    name: raw.name || null,
+    image,
+    image_url: buildImageUrl(image),
+    quantity,
+    unit_price: unitPrice,
+    line_total: Number(raw.line_total ?? unitPrice * quantity),
+  };
+};
+
+export const normalizeOrder = (raw) => {
+  if (!raw) return null;
+  const items = (raw.items || []).map(normalizeOrderItem);
+  const subtotal =
+    raw.subtotal != null
+      ? Number(raw.subtotal)
+      : items.reduce((s, i) => s + i.line_total, 0);
+  const delivery_fee = Number(raw.delivery_fee ?? 0);
+  const total =
+    raw.total != null
+      ? Number(raw.total)
+      : Number((subtotal + delivery_fee).toFixed(2));
+
+  return {
+    id: raw.id,
+    status: raw.status || "pending",
+    total,
+    subtotal,
+    delivery_fee,
+    items,
+    items_count: raw.items_count ?? items.length,
+    customer: raw.customer || null,
+    phone: raw.phone || null,
+    address: raw.address || null,
+    notes: raw.notes || null,
+    payment_method: raw.payment_method || null,
+    created_at: raw.created_at || raw.date || null,
+    estimated_delivery: raw.estimated_delivery || null,
+    timeline: Array.isArray(raw.timeline) ? raw.timeline : [],
+  };
+};
 
 export const createOrder = async (payload) => {
-  const response = await apiClient.post("/orders", payload);
-  return response.data;
+  const res = await apiClient.post("/orders", payload);
+  return normalizeOrder(unwrap(res));
 };
 
 export const getOrders = async () => {
-  const response = await apiClient.get("/orders");
-  return response.data?.data || response.data; // 🟢 Prévient le crash de RecentOrders
+  const res = await apiClient.get("/orders");
+  const data = unwrap(res);
+  return (Array.isArray(data) ? data : []).map(normalizeOrder);
 };
 
 export const getOrder = async (id) => {
-  const response = await apiClient.get(`/orders/${id}`);
-  return response.data?.data || response.data;
+  const res = await apiClient.get(`/orders/${id}`);
+  return normalizeOrder(unwrap(res));
 };

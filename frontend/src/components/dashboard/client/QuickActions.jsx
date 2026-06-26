@@ -27,9 +27,9 @@ export default function QuickActions() {
       color: "bg-purple-500",
     },
     {
-      title: "Notifications",
+      title: "Orders",
       icon: Bell,
-      path: "/notifications",
+      path: "/orders",
       color: "bg-orange-500",
     },
   ];

@@ -1,122 +1,140 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, Calendar, ShoppingBag, Package, Loader2 } from "lucide-react";
 
+import EmptyState from "../../../components/shop/EmptyState";
+import StatusBadge from "../../../components/shop/StatusBadge";
 import { getOrders } from "../../../api/orderApi";
+import { useAuth } from "../../../auth/useAuth"; // ✅ Import de votre hook d'authentification personnalisé
 
 export default function Orders() {
+  const navigate = useNavigate(); // ✅ FIXED: Importation et initialisation du hook de navigation
+  const { user, loading: authLoading } = useAuth(); // ✅ Récupération de l'état d'authentification global
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const loadOrders = async () => {
+    // Si l'application charge encore la session utilisateur, on attend
+    if (authLoading || !user) return;
+
+    let cancelled = false;
+    (async () => {
       try {
         setLoading(true);
-        setError(null);
-
         const data = await getOrders();
-        setOrders(data);
+        if (!cancelled) setOrders(Array.isArray(data) ? data : []);
       } catch (err) {
-        console.error(err);
-        setError("Failed to load orders");
+        console.error("Failed to load orders", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
+    })();
+
+    return () => {
+      cancelled = true;
     };
+  }, [authLoading, user]);
 
-    loadOrders();
-  }, []);
-
-  if (loading) {
+  // Écran d'attente pendant la vérification de session ou le chargement de l'API
+  if (authLoading || loading) {
     return (
-      <div className="flex justify-center py-20">
-        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      <div className="max-w-7xl mx-auto px-6 py-12 flex flex-col justify-center items-center min-h-[50vh]">
+        <Loader2 size={40} className="text-emerald-600 animate-spin mb-4" />
+        <p className="text-slate-500 text-sm font-medium animate-pulse">Loading your order history...</p>
       </div>
     );
   }
 
-  if (error) {
+  // État vide si l'utilisateur connecté n'a encore passé aucune commande
+  if (orders.length === 0) {
     return (
-      <div className="text-center py-20 text-red-500">
-        {error}
-      </div>
-    );
-  }
-
-  if (!orders.length) {
-    return (
-      <div className="text-center py-20 text-slate-500">
-        You have no orders yet.
+      <div className="bg-slate-50 min-h-screen flex justify-center items-center px-6">
+        <EmptyState
+          icon={ShoppingBag}
+          title="No orders yet"
+          description="Your orders will appear here after checkout."
+          actionLabel="Visit shop"
+          onAction={() => navigate("/shop")}
+        />
       </div>
     );
   }
 
   return (
     <div className="bg-slate-50 min-h-screen">
-      <div className="max-w-7xl mx-auto px-6 py-10">
-
-        <h1 className="text-4xl font-bold mb-8">
-          My Orders
-        </h1>
-
-        <div className="bg-white rounded-3xl border overflow-hidden">
-
-          <table className="w-full">
-
-            <thead>
-              <tr className="border-b bg-slate-50">
-                <th className="p-4 text-left">Order</th>
-                <th className="p-4 text-left">Date</th>
-                <th className="p-4 text-left">Total</th>
-                <th className="p-4 text-left">Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order.id} className="border-b">
-
-                  <td className="p-4 font-medium">
-                    {order.id}
-                  </td>
-
-                  <td className="p-4">
-                    {new Date(order.date).toLocaleDateString()}
-                  </td>
-
-                  <td className="p-4">
-                    FCFA {order.total}
-                  </td>
-
-                  <td className="p-4 flex items-center justify-between">
-                    <span
-                      className={`px-3 py-1 rounded-xl text-sm ${
-                        order.status === "Delivered"
-                          ? "bg-green-100 text-green-700"
-                          : order.status === "Pending"
-                          ? "bg-yellow-100 text-yellow-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {order.status}
-                    </span>
-
-                    <Link
-                      to={`/orders/${order.id}`}
-                      className="text-emerald-600 hover:underline"
-                    >
-                      View Details
-                    </Link>
-                  </td>
-
-                </tr>
-              ))}
-            </tbody>
-
-          </table>
-
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
+          <div>
+            <h1 className="text-4xl lg:text-5xl font-black text-slate-900">
+              My orders
+            </h1>
+            <p className="text-slate-500 mt-2 text-sm">
+              Logged in as <span className="font-semibold text-slate-700">{user?.name || user?.full_name}</span>
+            </p>
+          </div>
+          <span className="bg-emerald-100 text-emerald-800 px-4 py-2 rounded-2xl font-bold text-sm border border-emerald-200">
+            {orders.length} {orders.length === 1 ? "Order" : "Orders"} total
+          </span>
         </div>
 
+        <div className="space-y-4">
+          {orders.map((order) => (
+            <OrderRow key={order.id} order={order} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OrderRow({ order }) {
+  const itemsCount = order.items_count ?? order.items?.length ?? 0;
+  const date = order.created_at ? new Date(order.created_at) : null;
+  const dateLabel = date
+    ? date.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "—";
+
+  return (
+    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition p-6 sm:p-8">
+      <div className="grid sm:grid-cols-[1fr_auto] gap-6 items-center">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
+            <Package className="text-emerald-600" size={22} />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-2xl font-black text-slate-900">#{order.id}</h2>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-2 text-sm text-slate-500">
+              <span className="flex items-center gap-1.5">
+                <Calendar size={15} />
+                {dateLabel}
+              </span>
+              <span>
+                {itemsCount} {itemsCount === 1 ? "item" : "items"}
+              </span>
+              <StatusBadge status={order.status} size="sm" />
+            </div>
+          </div>
+        </div>
+        <div className="text-right sm:text-right text-left">
+          <p className="text-xs text-slate-400 font-semibold uppercase">Total paid</p>
+          <p className="text-2xl font-black text-emerald-600 mt-0.5">
+            FCFA {Number(order.total).toLocaleString()}
+          </p>
+        </div>
+      </div>
+      <div className="mt-6 flex justify-end">
+        <Link
+          to={`/orders/${order.id}`}
+          className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-semibold transition shadow-sm hover:shadow-md"
+        >
+          <Eye size={18} />
+          View details
+        </Link>
       </div>
     </div>
   );

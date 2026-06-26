@@ -29,9 +29,11 @@ import EditPet from './pages/client/EditPet.jsx'
 import PetDetails from './pages/client/PetDetails.jsx'
 import Shop from './pages/client/shop/Shop.jsx'
 import ProductDetails from './pages/client/shop/ProductDetails.jsx'
+import Cart from './pages/client/shop/Cart.jsx'
 import Checkout from './pages/client/shop/Checkout.jsx'
 import Orders from './pages/client/shop/Orders.jsx'
 import OrderDetails from './pages/client/shop/OrderDetails.jsx'
+import OrderSuccess from './pages/client/shop/OrderSuccess.jsx'
 import Notifications from './pages/client/Notifications.jsx'
 
 // Admin Pages
@@ -165,6 +167,10 @@ function App() {
               <ProductDetails />
           }
         />
+        <Route
+          path="/cart"
+          element={<Cart />}
+        />
 
         <Route
           path="/checkout"
@@ -184,6 +190,11 @@ function App() {
         <Route
           path="/orders/:id"
           element={<OrderDetails />}
+        />
+
+        <Route
+          path="/order/success"
+          element={<OrderSuccess />}
         />
 
         <Route
