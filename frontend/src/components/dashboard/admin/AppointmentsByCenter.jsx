@@ -12,11 +12,11 @@ const total = data.reduce((acc, d) => acc + d.value, 0);
 
 export default function AppointmentsByCenter() {
   return (
-    <div className="bg-white rounded-2xl p-4 border border-gray-100 w-full">
+    <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm w-full">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-bold text-gray-900">Appointments by Center</h3>
-        <button className="text-emerald-600 text-sm font-medium hover:text-emerald-700 whitespace-nowrap">
+        <h3 className="text-base font-bold text-slate-900 tracking-tight">Appointments by Center</h3>
+        <button className="text-teal-600 text-sm font-medium hover:text-teal-700 transition-colors whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-lg px-2 py-1">
           This Month
         </button>
       </div>
@@ -49,9 +49,10 @@ export default function AppointmentsByCenter() {
               formatter={(value, name) => [`${value} appointments`, name]}
               contentStyle={{
                 backgroundColor: "#fff",
-                border: "1px solid #e5e7eb",
+                border: "1px solid #e2e8f0",
                 borderRadius: "10px",
                 fontSize: 12,
+                boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
               }}
             />
           </PieChart>
@@ -71,11 +72,11 @@ export default function AppointmentsByCenter() {
                 className="w-3 h-3 rounded-full shrink-0"
                 style={{ backgroundColor: item.color }}
               />
-              <span className="text-sm text-gray-700 truncate">{item.name}</span>
+              <span className="text-sm text-slate-700 truncate">{item.name}</span>
             </div>
-            <span className="text-sm font-semibold text-gray-900 shrink-0 ml-2">
+            <span className="text-sm font-semibold text-slate-900 shrink-0 ml-2">
               {item.value}{" "}
-              <span className="text-gray-400 font-normal text-xs">
+              <span className="text-slate-400 font-normal text-xs">
                 ({((item.value / total) * 100).toFixed(1)}%)
               </span>
             </span>

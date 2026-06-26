@@ -20,23 +20,23 @@ const data = [
 
 export default function AppointmentsChart() {
   return (
-    <div className="bg-white rounded-2xl p-6 border border-gray-100 h-full">
+    <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm h-full">
       <div className="flex items-center justify-between mb-5">
-        <h3 className="text-base font-bold text-gray-900">Appointments Overview</h3>
-        <button className="text-emerald-600 text-sm font-medium hover:text-emerald-700">This Week</button>
+        <h3 className="text-base font-bold text-slate-900 tracking-tight">Appointments Overview</h3>
+        <button className="text-teal-600 text-sm font-medium hover:text-teal-700 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-lg px-2 py-1">This Week</button>
       </div>
       <ResponsiveContainer width="100%" height={260}>
         <LineChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
           <XAxis
             dataKey="date"
-            stroke="#9ca3af"
+            stroke="#94a3b8"
             tick={{ fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
-            stroke="#9ca3af"
+            stroke="#94a3b8"
             tick={{ fontSize: 11 }}
             axisLine={false}
             tickLine={false}
@@ -46,18 +46,19 @@ export default function AppointmentsChart() {
           <Tooltip
             contentStyle={{
               backgroundColor: "#fff",
-              border: "1px solid #e5e7eb",
+              border: "1px solid #e2e8f0",
               borderRadius: "10px",
               fontSize: 12,
+              boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
             }}
           />
           <Line
             type="monotone"
             dataKey="value"
-            stroke="#10b981"
+            stroke="#0d9488"
             strokeWidth={2.5}
-            dot={{ fill: "#10b981", r: 4, strokeWidth: 0 }}
-            activeDot={{ r: 6, fill: "#059669" }}
+            dot={{ fill: "#0d9488", r: 4, strokeWidth: 0 }}
+            activeDot={{ r: 6, fill: "#0f766e" }}
           />
         </LineChart>
       </ResponsiveContainer>

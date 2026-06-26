@@ -1,0 +1,253 @@
+import { useEffect, useState, useMemo } from "react";
+import { Users, Search, Mail, Building2, Clock, Shield } from "lucide-react";
+
+import DashboardLayout from "../../components/dashboard/admin/DashboardLayout";
+import AgGridPanel from "../../components/admin/clinics/AgGridPanel";
+import { getManagersWithClinics } from "../../api/admin/managersApi";
+
+function formatLastOnline(dateString) {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins} min ago`;
+  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
+  if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function AvatarCell({ value }) {
+  return (
+    <img
+      src={value}
+      alt="Manager"
+      className="w-10 h-10 rounded-full object-cover border border-slate-100"
+    />
+  );
+}
+
+function StatusBadge({ value }) {
+  const isOnline = value === "active";
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+        isOnline ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"
+      }`}
+    >
+      <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? "bg-emerald-500" : "bg-slate-400"}`} />
+      {isOnline ? "Online" : "Offline"}
+    </span>
+  );
+}
+
+export default function UserManagement() {
+  const [managers, setManagers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    const loadManagers = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await getManagersWithClinics();
+        setManagers(data);
+      } catch (err) {
+        setError(err.message || "Failed to load managers");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadManagers();
+  }, []);
+
+  const filteredManagers = useMemo(() => {
+    if (!searchTerm.trim()) return managers;
+    const term = searchTerm.toLowerCase();
+    return managers.filter(
+      (m) =>
+        m.name.toLowerCase().includes(term) ||
+        m.email.toLowerCase().includes(term) ||
+        m.clinic.toLowerCase().includes(term)
+    );
+  }, [managers, searchTerm]);
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        field: "avatar",
+        headerName: "",
+        flex: 0.5,
+        minWidth: 60,
+        sortable: false,
+        filter: false,
+        cellRenderer: AvatarCell,
+      },
+      {
+        field: "name",
+        headerName: "Manager",
+        flex: 1.2,
+        minWidth: 160,
+        cellClass: "font-semibold text-slate-900",
+      },
+      {
+        field: "email",
+        headerName: "Email",
+        flex: 1.3,
+        minWidth: 180,
+        cellClass: "text-slate-600",
+      },
+      {
+        field: "phone",
+        headerName: "Phone",
+        flex: 1,
+        minWidth: 140,
+        cellClass: "text-slate-600",
+      },
+      {
+        field: "clinic",
+        headerName: "Clinic",
+        flex: 1.3,
+        minWidth: 160,
+        cellClass: "text-slate-700",
+      },
+      {
+        field: "role",
+        headerName: "Role",
+        flex: 0.8,
+        minWidth: 100,
+        cellRenderer: ({ value }) => (
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-700">
+            {value}
+          </span>
+        ),
+      },
+      {
+        field: "clinicStatus",
+        headerName: "Clinic Status",
+        flex: 0.9,
+        minWidth: 110,
+        cellRenderer: StatusBadge,
+      },
+      {
+        field: "lastOnline",
+        headerName: "Last Online",
+        flex: 1,
+        minWidth: 130,
+        valueFormatter: (params) => formatLastOnline(params.value),
+        cellClass: "text-slate-600",
+      },
+    ],
+    []
+  );
+
+  if (loading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-96 rounded-2xl border border-slate-100 bg-white shadow-sm">
+          <div className="flex items-center gap-3 text-slate-500">
+            <div className="w-5 h-5 border-2 border-slate-300 border-t-teal-600 rounded-full animate-spin" />
+            <span className="text-sm font-medium">Loading managers...</span>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <DashboardLayout>
+        <div className="rounded-xl bg-red-50 border border-red-100 p-5 text-sm text-red-700">{error}</div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout>
+      <div className="w-full overflow-x-hidden">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-teal-100 text-teal-700">
+                <Users size={24} strokeWidth={2} />
+              </div>
+              Managers
+            </h1>
+            <p className="text-slate-500 text-sm mt-1">Manage all clinic managers and their personal information.</p>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-slate-500 bg-white px-4 py-2 rounded-xl border border-slate-100 shadow-sm">
+            <Shield size={16} strokeWidth={2} />
+            {managers.length} managers registered
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="mb-5 relative max-w-md">
+          <Search size={18} strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search managers, email, or clinic..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+          />
+        </div>
+
+        {/* Managers Table */}
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+          <AgGridPanel height={520} rowData={filteredManagers} columnDefs={columnDefs} />
+        </div>
+
+        {/* Info Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-teal-100 text-teal-700">
+              <Users size={20} strokeWidth={2} />
+            </div>
+            <div>
+              <p className="text-xs text-slate-500 font-medium">Total Managers</p>
+              <p className="text-lg font-bold text-slate-900">{managers.length}</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-blue-100 text-blue-700">
+              <Building2 size={20} strokeWidth={2} />
+            </div>
+            <div>
+              <p className="text-xs text-slate-500 font-medium">Clinics Covered</p>
+              <p className="text-lg font-bold text-slate-900">
+                {new Set(managers.map((m) => m.clinic)).size}
+              </p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+              <Clock size={20} strokeWidth={2} />
+            </div>
+            <div>
+              <p className="text-xs text-slate-500 font-medium">Online Today</p>
+              <p className="text-lg font-bold text-slate-900">
+                {managers.filter((m) => new Date(m.lastOnline).toDateString() === new Date().toDateString()).length}
+              </p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-purple-100 text-purple-700">
+              <Mail size={20} strokeWidth={2} />
+            </div>
+            <div>
+              <p className="text-xs text-slate-500 font-medium">Active Emails</p>
+              <p className="text-lg font-bold text-slate-900">{managers.length}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}

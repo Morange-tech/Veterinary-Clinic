@@ -12,13 +12,12 @@ import DateRangePicker from "../../components/dashboard/admin/DateRangePicker";
 export default function AdminDashboard() {
   return (
     <DashboardLayout>
-      {/* Conteneur principal sécurisé pour le responsive mobile */}
-      <div className="w-full overflow-x-hidden px-1 sm:px-2">
+      <div className="w-full overflow-x-hidden">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-1">System Overview</h1>
-            <p className="text-gray-500 text-sm">Welcome back, Admin! Here's what's happening in the system.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-1">System Overview</h1>
+            <p className="text-slate-500 text-sm">Welcome back, Admin! Here's what's happening in the system.</p>
           </div>
           <div className="self-start sm:self-auto">
             <DateRangePicker />
@@ -105,7 +104,7 @@ export default function AdminDashboard() {
 
         {/* Quick Actions */}
         <div className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight mb-4">Quick Actions</h2>
           <QuickActions />
         </div>
       </div>
