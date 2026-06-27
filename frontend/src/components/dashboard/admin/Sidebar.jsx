@@ -17,15 +17,15 @@ import {
 import { NavLink } from "react-router-dom";
 
 const menu = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/admin-dashboard" },
+  { label: "Dashboard", icon: LayoutDashboard, path: "/admin/dashboard" },
   { label: "Veterinary Centers", icon: Building2, path: "/admin/clinics" },
   { label: "Managers", icon: Users, path: "/admin/users" },
-  { label: "Veterinarians", icon: Stethoscope, path: "#" },
+  { label: "Veterinarians", icon: Stethoscope, path: "admin/veterinarians" },
   { label: "Appointments", icon: Calendar, path: "/admin/appointments" },
   { label: "Products", icon: Package, path: "/admin/products" },
   { label: "Orders", icon: ShoppingCart, path: "/admin/orders" },
-  { label: "Reviews", icon: Star, path: "#" },
-  { label: "Messages", icon: MessageSquare, badge: 2, path: "#" },
+  { label: "Reviews", icon: Star, path: "admin/reviews" },
+  { label: "Messages", icon: MessageSquare, badge: 2, path: "admin/messages" },
   { label: "Reports", icon: BarChart3, path: "/admin/reports" },
   { label: "Settings", icon: Settings, path: "/admin/settings" },
 ];
