@@ -1,8 +1,10 @@
 import { useEffect, useState, useMemo } from "react";
-import { Package, Search, ShoppingCart, Filter, Grid3X3, List } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Package, Search, ShoppingCart, Filter, Grid3X3, List, Plus } from "lucide-react";
 
 import DashboardLayout from "../../components/dashboard/admin/DashboardLayout";
 import AgGridPanel from "../../components/admin/clinics/AgGridPanel";
+import AddProductModal from "../../components/admin/products/AddProductModal";
 import { getProductsWithClinics } from "../../api/admin/productsApi";
 
 function ProductCard({ product }) {
@@ -44,6 +46,19 @@ export default function Products() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [viewMode, setViewMode] = useState("grid");
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("action") === "add") {
+      setIsAddModalOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  const handleAddProduct = (newProduct) => {
+    setProducts((prev) => [newProduct, ...prev]);
+  };
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -178,6 +193,13 @@ export default function Products() {
           </div>
           <div className="flex items-center gap-3">
             <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              <Plus size={18} strokeWidth={2} />
+              Add Product
+            </button>
+            <button
               onClick={() => setViewMode("grid")}
               className={`p-2 rounded-xl border transition-colors ${
                 viewMode === "grid" ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
@@ -246,6 +268,11 @@ export default function Products() {
             <p className="text-slate-400 text-sm">Try adjusting your search or filter</p>
           </div>
         )}
+        <AddProductModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          onAdd={handleAddProduct}
+        />
       </div>
     </DashboardLayout>
   );

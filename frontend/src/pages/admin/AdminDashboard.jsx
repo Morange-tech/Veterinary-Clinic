@@ -1,4 +1,4 @@
-import { Building2, Users, Calendar, ShoppingCart } from "lucide-react";
+import { Building2, Users, Calendar, DollarSign, Package } from "lucide-react";
 
 import DashboardLayout from "../../components/dashboard/admin/DashboardLayout";
 import StatCard from "../../components/dashboard/admin/StatCard";
@@ -12,23 +12,23 @@ import DateRangePicker from "../../components/dashboard/admin/DateRangePicker";
 export default function AdminDashboard() {
   return (
     <DashboardLayout>
-      <div className="w-full overflow-x-hidden">
+      <div className="w-full overflow-x-hidden space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-1">System Overview</h1>
-            <p className="text-slate-500 text-sm">Welcome back, Admin! Here's what's happening in the system.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">System Overview</h1>
+            <p className="text-slate-500 text-sm mt-0.5">Welcome back, Admin! Here's what's happening in the system.</p>
           </div>
-          <div className="self-start sm:self-auto">
+          <div className="self-start sm:self-auto shrink-0">
             <DateRangePicker />
           </div>
         </div>
 
-        {/* Stat Cards — 6 columns responsive */}
-        <div className="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+        {/* Stat Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
           <StatCard
             icon={Building2}
-            title="Veterinary Centers"
+            title="Vet Centers"
             value="12"
             subtitle="Total Centers"
             trend="up"
@@ -57,55 +57,51 @@ export default function AdminDashboard() {
             icon={Calendar}
             title="Appointments"
             value="856"
-            subtitle="Total Appointments"
+            subtitle="This Month"
             trend="up"
-            trendValue="↑ 15% this month"
+            trendValue="↑ 15% vs last"
             bgColor="purple"
           />
           <StatCard
-            icon={ShoppingCart}
+            icon={Package}
             title="Orders"
             value="623"
             subtitle="Total Orders"
             trend="up"
-            trendValue="↑ 18% this month"
+            trendValue="↑ 18% vs last"
             bgColor="pink"
           />
           <StatCard
-            icon={ShoppingCart}
+            icon={DollarSign}
             title="Revenue"
-            value="4,250,000"
-            subtitle="FCFA"
+            value="4.25M"
+            subtitle="FCFA this month"
             trend="up"
-            trendValue="↑ 22% this month"
+            trendValue="↑ 22% vs last"
             bgColor="emerald"
           />
         </div>
 
-        {/* Charts Row: Line Chart + Appointments Table */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div className="w-full overflow-hidden">
+        {/* Quick Actions */}
+        <div>
+          <h2 className="text-base font-bold text-slate-900 tracking-tight mb-3">Quick Actions</h2>
+          <QuickActions />
+        </div>
+
+        {/* Charts Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6">
+          <div className="lg:col-span-3 w-full overflow-hidden">
             <AppointmentsChart />
           </div>
-          <div className="w-full overflow-hidden">
-            <RecentAppointmentsTable />
-          </div>
-        </div>
-
-        {/* Bottom Row: Pie Chart + Orders Table */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div className="w-full overflow-hidden">
+          <div className="lg:col-span-2 w-full overflow-hidden">
             <AppointmentsByCenter />
           </div>
-          <div className="w-full overflow-hidden">
-            <RecentOrders />
-          </div>
         </div>
 
-        {/* Quick Actions */}
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight mb-4">Quick Actions</h2>
-          <QuickActions />
+        {/* Tables — stacked full width */}
+        <div className="flex flex-col gap-6">
+          <RecentAppointmentsTable />
+          <RecentOrders />
         </div>
       </div>
     </DashboardLayout>

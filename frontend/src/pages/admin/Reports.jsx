@@ -123,7 +123,7 @@ export default function Reports() {
           {/* Clinics List */}
           <div className="lg:col-span-1 bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
             <h2 className="text-base font-bold text-slate-900 tracking-tight mb-4">Select Clinic</h2>
-            <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+            <div className="space-y-3">
               {clinics.map((clinic) => (
                 <button
                   key={clinic.id}

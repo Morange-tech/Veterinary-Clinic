@@ -2,15 +2,6 @@ import { useMemo } from "react";
 import { AgGridReact } from "ag-grid-react";
 import { clinicTheme } from "./clinicTheme";
 
-const gridCenterHeaderStyles = `
-  .ag-grid-panel .ag-header-cell-center .ag-header-cell-label {
-    justify-content: center;
-  }
-  .ag-grid-panel .ag-header-cell-text {
-    text-align: center;
-    width: 100%;
-  }
-`;
 
 export default function AgGridPanel({ columnDefs, rowData, height = 280, className = "" }) {
   const centeredColumns = useMemo(() => {
@@ -32,7 +23,7 @@ export default function AgGridPanel({ columnDefs, rowData, height = 280, classNa
 
   return (
     <div className={`w-full rounded-2xl overflow-hidden border border-slate-100 shadow-sm ag-grid-panel ${className}`} style={{ height }}>
-      <style>{gridCenterHeaderStyles}</style>
+      
       <AgGridReact
         theme={clinicTheme}
         rowData={rowData}
