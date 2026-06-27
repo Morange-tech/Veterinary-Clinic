@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Plus, Building2 } from "lucide-react";
 
 import DashboardLayout from "../../components/dashboard/admin/DashboardLayout";
 import ClinicsTable from "../../components/admin/clinics/ClinicsTable";
 import ClinicEditModal from "../../components/admin/clinics/ClinicEditModal";
+import AddClinicModal from "../../components/admin/clinics/AddClinicModal";
 import {
   getAdminClinics,
+  addAdminClinic,
   updateAdminClinic,
   toggleClinicStatus,
 } from "../../api/admin/clinicApi";
@@ -16,8 +18,17 @@ export default function ClinicsManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedClinic, setSelectedClinic] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("action") === "add") {
+      setIsAddModalOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const loadClinics = async () => {
     setLoading(true);
@@ -42,11 +53,16 @@ export default function ClinicsManagement() {
 
   const handleEdit = (clinic) => {
     setSelectedClinic(clinic);
-    setIsModalOpen(true);
+    setIsEditModalOpen(true);
   };
 
   const handleSave = async (id, data) => {
     const updated = await updateAdminClinic(id, data);
+    setClinics(updated);
+  };
+
+  const handleAdd = async (data) => {
+    const updated = await addAdminClinic(data);
     setClinics(updated);
   };
 
@@ -68,7 +84,7 @@ export default function ClinicsManagement() {
               Manage all registered veterinary centers from one place.
             </p>
           </div>
-          <button className="self-start sm:self-auto flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+          <button onClick={() => setIsAddModalOpen(true)} className="self-start sm:self-auto flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
             <Plus size={18} strokeWidth={2} />
             Add Clinic
           </button>
@@ -136,9 +152,16 @@ export default function ClinicsManagement() {
         {/* Edit Modal */}
         <ClinicEditModal
           clinic={selectedClinic}
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
           onSave={handleSave}
+        />
+
+        {/* Add Modal */}
+        <AddClinicModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          onAdd={handleAdd}
         />
       </div>
     </DashboardLayout>

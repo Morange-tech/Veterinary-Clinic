@@ -137,6 +137,23 @@ const sortClinics = (clinics) => {
   });
 };
 
+export const addAdminClinic = async (data) => {
+  const newClinic = {
+    ...data,
+    id: mockClinics.length ? Math.max(...mockClinics.map((c) => c.id)) + 1 : 1,
+    created_at: new Date().toISOString().split("T")[0],
+    status: "active",
+    logo_url: `https://placehold.co/80x80/009689/FFFFFF?text=${encodeURIComponent((data.name || "VC").slice(0, 2))}`,
+    appointments_count: 0,
+    products_count: 0,
+    orders_count: 0,
+    clients_count: 0,
+    revenue: 0,
+  };
+  mockClinics.push(newClinic);
+  return sortClinics(mockClinics);
+};
+
 export const getAdminClinics = async () => {
   // const response = await apiClient.get("/admin/clinics");
   // return response.data.data;

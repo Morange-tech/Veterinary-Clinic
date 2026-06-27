@@ -26,8 +26,8 @@ export default function TopBar({
         </button>
 
         <div>
-          <h2 className="font-bold text-xl text-slate-900 tracking-tight">Admin Dashboard</h2>
-          <p className="text-xs text-slate-500">Welcome back, System Administrator</p>
+          <h2 className="font-bold text-slate-900 tracking-tight">Admin Dashboard</h2>
+          <p className="text-xs text-slate-500">Administrator</p>
         </div>
       </div>
 

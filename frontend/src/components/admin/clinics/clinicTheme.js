@@ -1,29 +1,21 @@
-import { themeQuartz, iconSetMaterial, AllCommunityModule, ModuleRegistry } from "ag-grid-community";
-import "ag-grid-community/styles/ag-grid.css";
-
-ModuleRegistry.registerModules([AllCommunityModule]);
+import { themeQuartz, iconSetMaterial } from "ag-grid-community";
 
 export const clinicTheme = themeQuartz
   .withPart(iconSetMaterial)
   .withParams({
-    accentColor: "#17AE86",
-    advancedFilterBuilderButtonBarBorder: true,
-    backgroundColor: "#FFFFFF",
+    accentColor: "#F0FDFA",
+    backgroundColor: "#ffffff",
     browserColorScheme: "light",
-    buttonActiveBorder: true,
-    columnBorder: false,
-    fontFamily: {
-      googleFont: "Roboto",
-    },
-    fontSize: 15,
-    foregroundColor: "#000000",
-    headerBackgroundColor: "#99C5A6",
-    headerFontFamily: {
-      googleFont: "IBM Plex Sans",
-    },
-    headerFontSize: 15,
+    chromeBackgroundColor: { ref: "foregroundColor", mix: 0.07, onto: "backgroundColor" },
+    fontFamily: { googleFont: "Roboto" },
+    fontSize: 13,
+    foregroundColor: "#111827",
+    headerTextColor: "#ffffff",
+    headerBackgroundColor: "#009689",
+    headerFontFamily: { googleFont: "IBM Plex Sans" },
+    headerFontSize: 13,
     headerFontWeight: 600,
-    headerTextColor: "#FFFFFF",
     oddRowBackgroundColor: "#EFFAF2",
-    wrapperBorder: true,
+    rowHoverColor: "#d1fae5",
+    selectedRowBackgroundColor: "#a7f3d0",
   });

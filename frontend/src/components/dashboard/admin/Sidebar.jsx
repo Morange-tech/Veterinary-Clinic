@@ -57,7 +57,7 @@ export default function Sidebar({ isOpen, isMobileOpen, onCloseMobile }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-5 overflow-y-auto">
+        <nav className="flex-1 px-4 py-5">
           <div className="space-y-1">
             {menu.map((item) => {
               const Icon = item.icon;
@@ -140,7 +140,7 @@ export default function Sidebar({ isOpen, isMobileOpen, onCloseMobile }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-5 overflow-y-auto">
+        <nav className="flex-1 px-4 py-5">
           <div className="space-y-1">
             {menu.map((item) => {
               const Icon = item.icon;

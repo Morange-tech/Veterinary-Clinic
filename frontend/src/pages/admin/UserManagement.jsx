@@ -1,8 +1,10 @@
 import { useEffect, useState, useMemo } from "react";
-import { Users, Search, Mail, Building2, Clock, Shield } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Users, Search, Mail, Building2, Clock, Shield, Plus } from "lucide-react";
 
 import DashboardLayout from "../../components/dashboard/admin/DashboardLayout";
 import AgGridPanel from "../../components/admin/clinics/AgGridPanel";
+import AddManagerModal from "../../components/admin/managers/AddManagerModal";
 import { getManagersWithClinics } from "../../api/admin/managersApi";
 
 function formatLastOnline(dateString) {
@@ -49,6 +51,15 @@ export default function UserManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("action") === "add") {
+      setIsAddModalOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     const loadManagers = async () => {
@@ -65,6 +76,10 @@ export default function UserManagement() {
     };
     loadManagers();
   }, []);
+
+  const handleAddManager = (newManager) => {
+    setManagers((prev) => [newManager, ...prev]);
+  };
 
   const filteredManagers = useMemo(() => {
     if (!searchTerm.trim()) return managers;
@@ -181,9 +196,18 @@ export default function UserManagement() {
             </h1>
             <p className="text-slate-500 text-sm mt-1">Manage all clinic managers and their personal information.</p>
           </div>
-          <div className="flex items-center gap-2 text-sm text-slate-500 bg-white px-4 py-2 rounded-xl border border-slate-100 shadow-sm">
-            <Shield size={16} strokeWidth={2} />
-            {managers.length} managers registered
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 text-sm text-slate-500 bg-white px-4 py-2 rounded-xl border border-slate-100 shadow-sm">
+              <Shield size={16} strokeWidth={2} />
+              {managers.length} managers registered
+            </div>
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              <Plus size={18} strokeWidth={2} />
+              Add Manager
+            </button>
           </div>
         </div>
 
@@ -247,6 +271,11 @@ export default function UserManagement() {
             </div>
           </div>
         </div>
+        <AddManagerModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          onAdd={handleAddManager}
+        />
       </div>
     </DashboardLayout>
   );
