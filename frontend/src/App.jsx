@@ -44,6 +44,8 @@ import Products from './pages/admin/Products.jsx'
 import UserManagement from './pages/admin/UserManagement.jsx'
 import AppointmentsMonitoring from './pages/admin/AppointmentsMonitoring.jsx'
 import OrdersMonitoring from './pages/admin/OrdersMonitoring.jsx'
+import VeterinariansMonitoring from './pages/admin/VeterinariansMonitoring.jsx'
+import ReviewsMonitoring from './pages/admin/ReviewsMonitoring.jsx'
 import Reports from './pages/admin/Reports.jsx'
 import Settings from './pages/admin/Settings.jsx'
 // Clinic Pages
@@ -268,6 +270,12 @@ function App() {
           }
         />
         <Route
+          path="/admin/veterinarians"
+          element={
+              <VeterinariansMonitoring />
+          }
+        />
+        <Route
           path="/admin/appointments"
           element={
               <AppointmentsMonitoring />
@@ -277,6 +285,12 @@ function App() {
           path="/admin/orders"
           element={
               <OrdersMonitoring />
+          }
+        />
+        <Route
+          path="/admin/reviews"
+          element={
+              <ReviewsMonitoring />
           }
         />
         <Route
