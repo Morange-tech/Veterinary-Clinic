@@ -1,10 +1,11 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Users, Search, Mail, Building2, Clock, Shield, Plus } from "lucide-react";
+import { Users, Search, Mail, Building2, Clock, Shield, Plus, Pencil, Trash2, AlertTriangle, X } from "lucide-react";
+import { AgGridReact } from "ag-grid-react";
 
 import DashboardLayout from "../../components/dashboard/admin/DashboardLayout";
-import AgGridPanel from "../../components/admin/clinics/AgGridPanel";
 import AddManagerModal from "../../components/admin/managers/AddManagerModal";
+import { clinicTheme } from "../../components/admin/clinics/clinicTheme";
 import { getManagersWithClinics } from "../../api/admin/managersApi";
 
 function formatLastOnline(dateString) {
@@ -46,12 +47,150 @@ function StatusBadge({ value }) {
   );
 }
 
+const inputCls = "w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500";
+const labelCls = "block text-xs font-semibold text-slate-600 mb-1.5";
+
+function ConfirmDeactivateDialog({ open, managerName, onConfirm, onCancel }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCancel} />
+      <div className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm flex flex-col gap-4 z-10">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+            <AlertTriangle size={20} className="text-red-600" strokeWidth={2} />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-slate-900">Deactivate manager</p>
+            <p className="text-xs text-slate-500 mt-0.5">Are you sure you want to set <span className="font-semibold">{managerName}</span> as an Old Manager?</p>
+          </div>
+        </div>
+        <div className="flex justify-end gap-3">
+          <button onClick={onCancel} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">Cancel</button>
+          <button onClick={onConfirm} className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors">Yes, deactivate</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConfirmSaveDialog({ open, onConfirm, onCancel }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCancel} />
+      <div className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm flex flex-col gap-4 z-10">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+            <AlertTriangle size={20} className="text-amber-600" strokeWidth={2} />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-slate-900">Confirm changes</p>
+            <p className="text-xs text-slate-500 mt-0.5">Are you sure you want to save these modifications?</p>
+          </div>
+        </div>
+        <div className="flex justify-end gap-3">
+          <button onClick={onCancel} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">Cancel</button>
+          <button onClick={onConfirm} className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors">Yes, save changes</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EditManagerModal({ manager, onClose, onSave }) {
+  const isOld = manager.managerStatus === "Old Manager";
+  const [form, setForm] = useState({ ...manager });
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleConfirm = () => {
+    setShowConfirm(false);
+    const updated = { ...form };
+    if (updated.managerStatus === "Manager") updated.endedAt = null;
+    onSave(updated);
+  };
+
+  return (
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col z-10 overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isOld ? "bg-slate-100" : "bg-teal-100"}`}>
+                <Pencil size={16} className={isOld ? "text-slate-500" : "text-teal-700"} strokeWidth={2} />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-slate-900">Edit Manager</p>
+                <p className="text-xs text-slate-500">{manager.name}</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors">
+              <X size={18} strokeWidth={2} />
+            </button>
+          </div>
+
+          {/* Body */}
+          <div className="p-6 overflow-y-auto max-h-[65vh] space-y-4">
+            {isOld && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600">Old Manager</span>
+                <span className="text-xs text-slate-500">since {new Date(manager.endedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className={labelCls}>Full Name</label>
+                <input name="name" value={form.name} onChange={handleChange} className={inputCls} />
+              </div>
+              <div>
+                <label className={labelCls}>Phone</label>
+                <input name="phone" value={form.phone} onChange={handleChange} className={inputCls} />
+              </div>
+            </div>
+            <div>
+              <label className={labelCls}>Email</label>
+              <input name="email" value={form.email} onChange={handleChange} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Clinic</label>
+              <input name="clinic" value={form.clinic} onChange={handleChange} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Manager Status</label>
+              <select name="managerStatus" value={form.managerStatus || "Manager"} onChange={handleChange} className={inputCls}>
+                <option value="Manager">Manager</option>
+                <option value="Old Manager">Old Manager</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="flex justify-end gap-3 px-6 py-4 border-t border-slate-100">
+            <button onClick={onClose} className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors">Cancel</button>
+            <button onClick={() => setShowConfirm(true)} className="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors">Save changes</button>
+          </div>
+        </div>
+      </div>
+      <ConfirmSaveDialog open={showConfirm} onConfirm={handleConfirm} onCancel={() => setShowConfirm(false)} />
+    </>
+  );
+}
+
 export default function UserManagement() {
   const [managers, setManagers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState(null);
+  const [deactivateTarget, setDeactivateTarget] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -78,19 +217,92 @@ export default function UserManagement() {
   }, []);
 
   const handleAddManager = (newManager) => {
-    setManagers((prev) => [newManager, ...prev]);
+    setManagers((prev) => [{ ...newManager, managerStatus: "Manager", endedAt: null }, ...prev]);
   };
 
+  const handleDeactivate = useCallback((manager) => {
+    setDeactivateTarget(manager);
+  }, []);
+
+  const confirmDeactivate = useCallback(() => {
+    setManagers((prev) =>
+      prev.map((m) =>
+        m.id === deactivateTarget.id
+          ? { ...m, managerStatus: "Old Manager", endedAt: new Date().toISOString() }
+          : m
+      )
+    );
+    setDeactivateTarget(null);
+  }, [deactivateTarget]);
+
+  const handleSaveEdit = useCallback((updated) => {
+    setManagers((prev) => prev.map((m) => m.id === updated.id ? updated : m));
+    setEditTarget(null);
+  }, []);
+
+  const sortedManagers = useMemo(() => {
+    const active = managers.filter((m) => m.managerStatus !== "Old Manager");
+    const old = managers.filter((m) => m.managerStatus === "Old Manager");
+    return [...active, ...old];
+  }, [managers]);
+
   const filteredManagers = useMemo(() => {
-    if (!searchTerm.trim()) return managers;
+    if (!searchTerm.trim()) return sortedManagers;
     const term = searchTerm.toLowerCase();
-    return managers.filter(
+    return sortedManagers.filter(
       (m) =>
         m.name.toLowerCase().includes(term) ||
         m.email.toLowerCase().includes(term) ||
         m.clinic.toLowerCase().includes(term)
     );
-  }, [managers, searchTerm]);
+  }, [sortedManagers, searchTerm]);
+
+  const ActionCell = useCallback(({ data }) => {
+    const isOld = data.managerStatus === "Old Manager";
+    return (
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setEditTarget(data)}
+          title="Edit manager"
+          className="p-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 transition-colors"
+        >
+          <Pencil size={14} strokeWidth={2} />
+        </button>
+        {!isOld && (
+          <button
+            onClick={() => handleDeactivate(data)}
+            title="Deactivate manager"
+            className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+          >
+            <Trash2 size={14} strokeWidth={2} />
+          </button>
+        )}
+      </div>
+    );
+  }, [handleDeactivate]);
+
+  const RoleCell = useCallback(({ data }) => {
+    const isOld = data.managerStatus === "Old Manager";
+    if (isOld) {
+      return (
+        <div className="flex flex-col gap-0.5">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 self-start">
+            Old Manager
+          </span>
+          {data.endedAt && (
+            <span className="text-[10px] text-slate-400 leading-tight">
+              {new Date(data.endedAt).toLocaleString("en-US", { dateStyle: "short", timeStyle: "short" })}
+            </span>
+          )}
+        </div>
+      );
+    }
+    return (
+      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-700">
+        Manager
+      </span>
+    );
+  }, []);
 
   const columnDefs = useMemo(
     () => [
@@ -132,15 +344,11 @@ export default function UserManagement() {
         cellClass: "text-slate-700",
       },
       {
-        field: "role",
-        headerName: "Role",
-        flex: 0.8,
-        minWidth: 100,
-        cellRenderer: ({ value }) => (
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-700">
-            {value}
-          </span>
-        ),
+        headerName: "Role / Status",
+        flex: 1.2,
+        minWidth: 150,
+        sortable: false,
+        cellRenderer: RoleCell,
       },
       {
         field: "clinicStatus",
@@ -157,8 +365,16 @@ export default function UserManagement() {
         valueFormatter: (params) => formatLastOnline(params.value),
         cellClass: "text-slate-600",
       },
+      {
+        headerName: "Action",
+        flex: 0.7,
+        minWidth: 100,
+        sortable: false,
+        filter: false,
+        cellRenderer: ActionCell,
+      },
     ],
-    []
+    [ActionCell, RoleCell]
   );
 
   if (loading) {
@@ -224,8 +440,25 @@ export default function UserManagement() {
         </div>
 
         {/* Managers Table */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <AgGridPanel height={520} rowData={filteredManagers} columnDefs={columnDefs} />
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <AgGridReact
+            theme={clinicTheme}
+            rowData={filteredManagers}
+            columnDefs={columnDefs}
+            defaultColDef={{ sortable: true, resizable: true }}
+            rowHeight={56}
+            headerHeight={48}
+            suppressRowClickSelection
+            domLayout="autoHeight"
+            pagination
+            paginationPageSize={10}
+            paginationPageSizeSelector={[10, 20, 50]}
+            getRowStyle={(params) =>
+              params.data.managerStatus === "Old Manager"
+                ? { background: "#f8fafc", opacity: 0.75 }
+                : undefined
+            }
+          />
         </div>
 
         {/* Info Cards */}
@@ -275,6 +508,19 @@ export default function UserManagement() {
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
           onAdd={handleAddManager}
+        />
+        {editTarget && (
+          <EditManagerModal
+            manager={editTarget}
+            onClose={() => setEditTarget(null)}
+            onSave={handleSaveEdit}
+          />
+        )}
+        <ConfirmDeactivateDialog
+          open={!!deactivateTarget}
+          managerName={deactivateTarget?.name}
+          onConfirm={confirmDeactivate}
+          onCancel={() => setDeactivateTarget(null)}
         />
       </div>
     </DashboardLayout>

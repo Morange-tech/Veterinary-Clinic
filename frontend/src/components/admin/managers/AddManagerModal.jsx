@@ -176,10 +176,7 @@ export default function AddManagerModal({ isOpen, onClose, onAdd }) {
                 <Shield size={16} className="text-blue-600" strokeWidth={2} />
                 Role
               </label>
-              <select name="role" value={formData.role} onChange={handleChange} className={inputCls("role")}>
-                <option value="Manager">Manager</option>
-                <option value="Senior Manager">Senior Manager</option>
-              </select>
+              <input type="text" value="Manager" readOnly className={inputCls("role") + " bg-slate-50 cursor-default"} />
             </div>
           </div>
 

@@ -73,7 +73,59 @@ All admin endpoints must be protected.
 | `clinic_id` | `INT` FK → `clinics.id` | Required |
 | `created_at` | `DATETIME` | Auto-set |
 
-### 2.5 `appointments` (read-only for admin)
+### 2.5 `veterinarians`
+
+| Column | Type | Notes |
+|---|---|—--|
+| `id` | `INT` PK AUTO_INCREMENT | |
+| `first_name` | `VARCHAR(100)` | Required |
+| `last_name` | `VARCHAR(100)` | Required |
+| `specialty` | `VARCHAR(150)` | e.g. Surgery, Dermatology |
+| `years_experience` | `INT` | |
+| `phone` | `VARCHAR(30)` | |
+| `rating` | `DECIMAL(2,1)` | 1.0 – 5.0 |
+| `availability` | `ENUM('Available','Unavailable')` | Default `'Available'` |
+| `clinic_id` | `INT` FK → `clinics.id` | Required |
+| `image_url` | `VARCHAR(500)` | Optional |
+| `bio` | `TEXT` | Optional |
+| `created_at` | `DATETIME` | Auto-set |
+
+### 2.6 `reviews`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT` PK AUTO_INCREMENT | |
+| `author` | `VARCHAR(150)` | Display name of reviewer |
+| `author_type` | `ENUM('client','clinic')` | Who submitted the review |
+| `clinic_id` | `INT` FK → `clinics.id` | Which clinic the review references |
+| `rating` | `TINYINT` | 1 – 5 |
+| `title` | `VARCHAR(200)` | Required |
+| `comment` | `TEXT` | Required |
+| `category` | `ENUM('platform','clinic','issue','suggestion')` | |
+| `status` | `ENUM('published','pending','flagged')` | Default `'pending'` |
+| `helpful` | `INT` | Count of helpful votes, default 0 |
+| `not_helpful` | `INT` | Count of not-helpful votes, default 0 |
+| `created_at` | `DATETIME` | Auto-set |
+
+### 2.7 `admin_profile`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT` PK | |
+| `first_name` | `VARCHAR(100)` | |
+| `last_name` | `VARCHAR(100)` | |
+| `email` | `VARCHAR(150)` | Unique |
+| `role` | `VARCHAR(100)` | e.g. "System Administrator" |
+| `avatar_url` | `VARCHAR(500)` | Profile photo URL |
+| `phone` | `VARCHAR(30)` | |
+| `phone2` | `VARCHAR(30)` | Secondary phone |
+| `city` | `VARCHAR(100)` | |
+| `country` | `VARCHAR(100)` | |
+| `website` | `VARCHAR(300)` | |
+| `position` | `VARCHAR(150)` | Job title |
+| `password_hash` | `VARCHAR(255)` | bcrypt hash |
+
+### 2.8 `appointments` (read-only for admin)
 
 | Column | Type | Notes |
 |---|---|---|
@@ -85,7 +137,7 @@ All admin endpoints must be protected.
 | `time` | `TIME` | |
 | `status` | `ENUM('Scheduled','Completed','Cancelled')` | |
 
-### 2.6 `orders` (read-only for admin)
+### 2.9 `orders` (read-only for admin)
 
 | Column | Type | Notes |
 |---|---|---|
@@ -93,7 +145,7 @@ All admin endpoints must be protected.
 | `client_id` | `INT` FK → `users.id` | |
 | `clinic_id` | `INT` FK → `clinics.id` | |
 | `total_amount` | `DECIMAL(12,2)` | |
-| `status` | `ENUM('Processing','Completed','Cancelled')` | |
+| `status` | `ENUM('Processing','Completed','Cancelled','Pending')` | |
 | `created_at` | `DATETIME` | |
 
 ---
@@ -362,6 +414,34 @@ Update manager info (name, email, phone, clinic, role).
 
 ---
 
+### `PATCH /admin/managers/:id/status`
+Deactivate (or reactivate) a manager.
+
+**Request Body:**
+```json
+{
+  "status": "inactive"
+}
+```
+
+**Accepted values:** `"active"` | `"inactive"`
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": {
+    "id": 3,
+    "managerStatus": "inactive",
+    "endedAt": "2026-06-28"
+  }
+}
+```
+
+> When `status` is set to `"inactive"`, the backend should stamp `ended_at` with the current date. The frontend moves this row to the bottom of the table and renders a red `"Inactive"` badge with reduced opacity.
+
+---
+
 ### `PATCH /admin/managers/:id/privileges`
 Update a manager's privilege list.
 
@@ -566,7 +646,39 @@ Returns aggregate stats for the dashboard stat cards.
 
 ---
 
-## 8. Appointments Monitoring (Admin read-only)
+## 8. Veterinarians Monitoring
+
+### `GET /admin/veterinarians`
+Returns all veterinarians across all clinics.
+
+**Query params:** `?clinic_id=1&availability=Available`
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "first_name": "Dr. Kamga",
+      "last_name": "Paul",
+      "specialty": "Surgery",
+      "years_experience": 8,
+      "phone": "+237 677 001 001",
+      "rating": 4.8,
+      "availability": "Available",
+      "clinic_id": 1,
+      "clinic_name": "VetCare Akwa",
+      "image_url": "https://...",
+      "bio": "Specialist in orthopedic surgery..."
+    }
+  ]
+}
+```
+
+---
+
+## 9. Appointments Monitoring (Admin)
 
 ### `GET /admin/appointments`
 Returns all appointments across all clinics.
@@ -586,7 +698,7 @@ Returns all appointments across all clinics.
       "clinic_id": 1,
       "date": "2026-05-20",
       "time": "10:00",
-      "status": "Completed"
+      "status": "Scheduled"
     }
   ],
   "meta": {
@@ -597,9 +709,27 @@ Returns all appointments across all clinics.
 }
 ```
 
+**Available statuses:** `Scheduled` | `Pending` | `Cancelled`
+
 ---
 
-## 9. Orders Monitoring (Admin read-only)
+### `PUT /admin/appointments/:id`
+Edit an appointment (status, date, or time).
+
+**Request Body:**
+```json
+{
+  "status": "Cancelled",
+  "date": "2026-07-01",
+  "time": "11:00"
+}
+```
+
+**Response `200`:** Updated appointment object.
+
+---
+
+## 10. Orders Monitoring (Admin)
 
 ### `GET /admin/orders`
 Returns all orders across all clinics.
@@ -629,9 +759,161 @@ Returns all orders across all clinics.
 }
 ```
 
+**Available statuses:** `Processing` | `Completed` | `Pending` | `Cancelled`
+
 ---
 
-## 10. Standard Error Responses
+### `PUT /admin/orders/:id`
+Edit an order (status or amount).
+
+**Request Body:**
+```json
+{
+  "status": "Completed",
+  "total_amount": 50000
+}
+```
+
+**Response `200`:** Updated order object.
+
+---
+
+## 11. Reviews Monitoring
+
+### `GET /admin/reviews`
+Returns all reviews from clients and clinic managers.
+
+**Query params:** `?type=client&category=issue&status=flagged&rating=1`
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "author": "Jean-Pierre Mbarga",
+      "author_type": "client",
+      "clinic_id": 1,
+      "clinic_name": "VetCare Akwa",
+      "rating": 5,
+      "title": "Excellent service !",
+      "comment": "La plateforme est très facile à utiliser...",
+      "category": "platform",
+      "status": "published",
+      "helpful": 12,
+      "not_helpful": 0,
+      "created_at": "2025-06-20T00:00:00"
+    }
+  ],
+  "meta": {
+    "total": 16,
+    "flagged": 3,
+    "avg_rating": 3.6
+  }
+}
+```
+
+---
+
+### `PATCH /admin/reviews/:id/status`
+Update a review's moderation status.
+
+**Request Body:**
+```json
+{
+  "status": "flagged"
+}
+```
+
+**Accepted values:** `"published"` | `"pending"` | `"flagged"`
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": { "id": 3, "status": "flagged" }
+}
+```
+
+---
+
+## 12. Admin Profile
+
+### `GET /admin/profile`
+Returns the authenticated admin's profile.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "first_name": "System",
+    "last_name": "Administrator",
+    "email": "admin@vetcare.cm",
+    "role": "System Administrator",
+    "avatar_url": null,
+    "phone": "+237 699 000 001",
+    "phone2": "",
+    "city": "Douala",
+    "country": "Cameroon",
+    "website": "https://vetcare.cm",
+    "position": "System Administrator"
+  }
+}
+```
+
+---
+
+### `PUT /admin/profile`
+Update admin personal or contact info.
+
+**Request Body:** Any subset of `GET /admin/profile` fields (excluding `email` which requires separate verification).
+
+**Response `200`:** Updated profile object.
+
+---
+
+### `POST /admin/profile/avatar`
+Upload a new profile photo.
+
+**Request:** `multipart/form-data` with field `avatar` (image file).
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": { "avatar_url": "https://cdn.vetcare.cm/avatars/admin_1.jpg" }
+}
+```
+
+---
+
+### `PATCH /admin/profile/password`
+Change the admin's password.
+
+**Request Body:**
+```json
+{
+  "new_password": "newSecurePassword123",
+  "confirm_password": "newSecurePassword123"
+}
+```
+
+**Validation:**
+- `new_password` must be at least 8 characters
+- `new_password` and `confirm_password` must match
+- The backend should re-hash using bcrypt before saving
+
+**Response `200`:**
+```json
+{ "success": true, "message": "Password updated successfully." }
+```
+
+---
+
+## 13. Standard Error Responses
 
 All endpoints should return consistent error envelopes:
 
@@ -654,7 +936,7 @@ All endpoints should return consistent error envelopes:
 
 ---
 
-## 11. Wiring the Frontend to the Real API
+## 14. Wiring the Frontend to the Real API
 
 Each mock API file has comments showing the real call. Example from `clinicApi.js`:
 
@@ -679,3 +961,21 @@ The `apiClient` is already set up in `frontend/src/api/apiClient.js` and handles
 - `frontend/src/api/admin/productsApi.js`
 - `frontend/src/api/admin/reportsApi.js`
 - `frontend/src/api/admin/settingsApi.js`
+- `frontend/src/api/admin/veterinarianApi.js` *(new — create this file)*
+- `frontend/src/api/admin/reviewsApi.js` *(new — create this file)*
+- `frontend/src/api/admin/adminProfileApi.js` *(new — create this file)*
+
+**Admin profile wiring (in `Settings.jsx`):**
+Replace `MOCK_ADMIN` constant with a `useEffect` call:
+```js
+useEffect(() => {
+  const load = async () => {
+    const response = await apiClient.get("/admin/profile");
+    setAdminData(response.data.data);
+  };
+  load();
+}, []);
+```
+
+**TopBar wiring:**
+Replace the `ADMIN` constant in `TopBar.jsx` with data from auth context or `GET /admin/profile` once the auth layer is connected.
