@@ -23,6 +23,8 @@ Route::prefix('auth')->group(function () {
 
 // Public routes
 Route::get('/centers', [CenterController::class, 'index']);
+Route::get('/clinics', [CenterController::class, 'publicIndex']);
+Route::get('/clinics/{center}', [CenterController::class, 'publicShow']);
 Route::get('/services', [ServiceController::class, 'index']);
 Route::get('/pet-categories', [PetController::class, 'categories']);
 Route::get('/categories', [ProductController::class, 'categories']);
@@ -46,6 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/appointments', [AppointmentController::class, 'store']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/recent', [NotificationController::class, 'recent']);
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']);
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
 
@@ -62,6 +65,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Clinic-only routes
 Route::middleware(['auth:sanctum', 'role:clinic'])->group(function () {
+    Route::get('/clinic/settings', [CenterController::class, 'clinicSettings']);
+    Route::put('/clinic/settings', [CenterController::class, 'updateClinicSettings']);
     Route::get('/clinic/appointments', [AppointmentController::class, 'clinicIndex']);
     Route::get('/clinic/appointments/{appointment}', [AppointmentController::class, 'clinicShow']);
     Route::patch('/clinic/appointments/{appointment}/status', [AppointmentController::class, 'updateStatus']);

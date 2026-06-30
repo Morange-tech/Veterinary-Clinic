@@ -15,6 +15,13 @@ class NotificationController extends Controller
         return response()->json(['data' => NotificationResource::collection($notifications)]);
     }
 
+    public function recent(Request $request)
+    {
+        $notifications = $request->user()->notifications()->latest()->take(5)->get();
+
+        return response()->json(['data' => NotificationResource::collection($notifications)]);
+    }
+
     public function markRead(Request $request, Notification $notification)
     {
         if ($notification->user_id !== $request->user()->id) {
