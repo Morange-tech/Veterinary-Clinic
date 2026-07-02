@@ -13,6 +13,7 @@ class AppointmentResource extends JsonResource
             'id' => $this->id,
             'userId' => $this->user_id,
             'centerId' => $this->center_id,
+            'pet_id' => $this->pet_id !== null ? (int) $this->pet_id : null,
             'appointmentDate' => $this->appointment_date->format('Y-m-d'),
             'PrefferedPeriod' => $this->preferred_period,
             'petType' => $this->pet_type,

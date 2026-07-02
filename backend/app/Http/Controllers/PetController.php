@@ -35,8 +35,12 @@ class PetController extends Controller
             'gender' => ['required', 'in:Male,Female'],
             'color' => ['required', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
-            'image' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('pets', 'public');
+        }
 
         $pet = $request->user()->pets()->create($validated);
 
@@ -58,8 +62,12 @@ class PetController extends Controller
             'gender' => ['sometimes', 'in:Male,Female'],
             'color' => ['sometimes', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
-            'image' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('pets', 'public');
+        }
 
         $pet->update($validated);
 

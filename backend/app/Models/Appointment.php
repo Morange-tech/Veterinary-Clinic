@@ -13,6 +13,7 @@ class Appointment extends Model
     protected $fillable = [
         'user_id',
         'center_id',
+        'pet_id',
         'appointment_date',
         'preferred_period',
         'pet_type',
@@ -27,6 +28,7 @@ class Appointment extends Model
     protected $casts = [
         'services' => 'array',
         'appointment_date' => 'date',
+        'pet_id' => 'integer',
     ];
 
     public function user(): BelongsTo
@@ -37,5 +39,10 @@ class Appointment extends Model
     public function center(): BelongsTo
     {
         return $this->belongsTo(Center::class);
+    }
+
+    public function pet(): BelongsTo
+    {
+        return $this->belongsTo(Pet::class);
     }
 }

@@ -38,6 +38,7 @@ class AppointmentController extends Controller
     {
         $validated = $request->validate([
             'centerId' => ['required', 'exists:centers,id'],
+            'pet_id' => ['nullable', 'exists:pets,id'],
             'appointmentDate' => ['required', 'date'],
             'PrefferedPeriod' => ['required', 'in:morning,afternoon'],
             'petType' => ['required', 'string'],
@@ -50,6 +51,7 @@ class AppointmentController extends Controller
 
         $appointment = $request->user()->appointments()->create([
             'center_id' => $validated['centerId'],
+            'pet_id' => $validated['pet_id'] ?? null,
             'appointment_date' => $validated['appointmentDate'],
             'preferred_period' => $validated['PrefferedPeriod'],
             'pet_type' => $validated['petType'],
@@ -76,6 +78,8 @@ class AppointmentController extends Controller
 
         if ($request->has('status')) {
             $query->where('status', $request->query('status'));
+        } else {
+            $query->where('status', '!=', 'Pending');
         }
 
         return response()->json(['data' => AppointmentResource::collection($query->get())]);
@@ -84,7 +88,7 @@ class AppointmentController extends Controller
     public function upcoming(Request $request)
     {
         $appointment = $request->user()->appointments()
-            ->where('status', 'Approved')
+            ->where('status', 'Pending')
             ->where('appointment_date', '>=', Carbon::today())
             ->orderBy('appointment_date')
             ->with('center')
