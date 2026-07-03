@@ -8,30 +8,44 @@ use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    private const DELIVERY_FEE = 2500;
+
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'cart_item_ids' => ['nullable', 'array'],
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:255'],
+            'address' => ['required', 'string', 'max:255'],
+            'notes' => ['nullable', 'string'],
         ]);
 
-        $cartItems = $request->user()->cartItems()->with('product');
-
-        if (! empty($validated['cart_item_ids'])) {
-            $cartItems->whereIn('id', $validated['cart_item_ids']);
-        }
-
-        $cartItems = $cartItems->get();
+        $cartItems = $request->user()->cartItems()->with('product')->get();
 
         if ($cartItems->isEmpty()) {
             return response()->json(['message' => 'Cart is empty.'], 422);
         }
 
-        $order = DB::transaction(function () use ($request, $cartItems) {
-            $total = $cartItems->sum(fn ($item) => $item->product->price * $item->quantity);
+        foreach ($cartItems as $item) {
+            if (! $item->product || $item->product->stock < $item->quantity) {
+                $name = $item->product->name ?? 'this product';
+
+                return response()->json(['message' => "Maximum available stock reached for {$name}."], 422);
+            }
+        }
+
+        $order = DB::transaction(function () use ($request, $validated, $cartItems) {
+            $subtotal = $cartItems->sum(fn ($item) => $item->product->price * $item->quantity);
+            $deliveryFee = self::DELIVERY_FEE;
 
             $order = $request->user()->orders()->create([
+                'name' => $validated['name'],
+                'phone' => $validated['phone'],
+                'address' => $validated['address'],
+                'notes' => $validated['notes'] ?? null,
                 'status' => 'pending',
-                'total' => $total,
+                'subtotal' => $subtotal,
+                'delivery_fee' => $deliveryFee,
+                'total' => $subtotal + $deliveryFee,
             ]);
 
             foreach ($cartItems as $item) {
@@ -48,12 +62,14 @@ class OrderController extends Controller
             return $order;
         });
 
-        return response()->json(['data' => $order->load('items')], 201);
+        return response()->json(['status' => 'success', 'data' => $this->formatOrder($order->load('items.product'))], 201);
     }
 
     public function index(Request $request)
     {
-        return response()->json(['data' => $request->user()->orders()->with('items')->latest()->get()]);
+        $orders = $request->user()->orders()->latest()->get();
+
+        return response()->json(['status' => 'success', 'data' => $orders]);
     }
 
     public function show(Request $request, Order $order)
@@ -62,6 +78,32 @@ class OrderController extends Controller
             return response()->json(['message' => 'Forbidden'], 403);
         }
 
-        return response()->json(['data' => $order->load('items')]);
+        return response()->json(['status' => 'success', 'data' => $this->formatOrder($order->load('items.product'))]);
+    }
+
+    private function formatOrder(Order $order): array
+    {
+        return [
+            'id' => $order->id,
+            'status' => $order->status,
+            'subtotal' => $order->subtotal,
+            'delivery_fee' => $order->delivery_fee,
+            'total' => $order->total,
+            'phone' => $order->phone,
+            'address' => $order->address,
+            'notes' => $order->notes,
+            'created_at' => $order->created_at,
+            'items' => $order->items->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'product_id' => $item->product_id,
+                    'name' => $item->product->name ?? null,
+                    'image' => $item->product->image ?? null,
+                    'quantity' => $item->quantity,
+                    'unit_price' => $item->unit_price,
+                    'line_total' => round($item->quantity * $item->unit_price, 2),
+                ];
+            }),
+        ];
     }
 }
