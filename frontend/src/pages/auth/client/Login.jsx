@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { User, Lock } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../auth/useAuth';
+import image1 from "../../../assets/imag1.jpg"
 
 export default function ClientLogin() {
   const [username, setUsername] = useState('');
@@ -23,7 +24,7 @@ export default function ClientLogin() {
     <div 
       className="min-h-screen flex flex-col bg-cover bg-center bg-no-repeat relative font-sans"
       style={{ 
-        backgroundImage: `url('https://unsplash.com')` 
+        backgroundImage: `url(${image1})` 
       }}
     >
       {/* Dark overlay tint to match screenshot opacity */}
