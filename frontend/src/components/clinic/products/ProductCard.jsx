@@ -32,7 +32,7 @@ export default function ProductCard({
             </p>
           </div>
           <span
-            className={`flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${
+            className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${
               product.is_active
                 ? "bg-emerald-50 text-emerald-700"
                 : "bg-red-50 text-red-700"

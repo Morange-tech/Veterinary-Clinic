@@ -95,8 +95,8 @@ export default function Shop() {
     search !== "" || selectedCategory !== "all" || sort !== "newest";
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      <section className="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600">
+    <div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
+      <section className="bg-linear-to-r from-emerald-700 via-emerald-600 to-teal-600">
         <div className="max-w-7xl mx-auto px-6 py-16">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 bg-white/15 text-white px-4 py-2 rounded-full backdrop-blur text-sm font-semibold">
@@ -158,7 +158,7 @@ export default function Shop() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="appearance-none rounded-2xl border border-slate-200 bg-white pl-11 pr-10 py-4 shadow-sm focus:ring-2 focus:ring-emerald-500 outline-none transition font-medium text-slate-700 min-w-[220px]"
+              className="appearance-none rounded-2xl border border-slate-200 bg-white pl-11 pr-10 py-4 shadow-sm focus:ring-2 focus:ring-emerald-500 outline-none transition font-medium text-slate-700 min-w-55"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>

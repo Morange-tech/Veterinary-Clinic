@@ -15,20 +15,19 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../../auth/AuthProvider";
 import { useCart } from "../../context/CartContext";
+const Navbar = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated, logout } = useAuth();
 
-const navLinks = [
+  const navLinks = [
   { label: "Home", href: "/", icon: Home },
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  isAuthenticated ? { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard } : null,
   { label: "Services", href: "/services", icon: Stethoscope },
   { label: "Shop", href: "/shop", icon: ShoppingCart },
   { label: "Orders", href: "/orders", icon: ShoppingCart },
   { label: "About", href: "/about", icon: Info },
   { label: "Contact", href: "/contact", icon: Mail },
-];
-
-const Navbar = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { isAuthenticated, logout } = useAuth();
+].filter(Boolean);
 
   // ✅ FIX: context exposes `count`, not `cart`.
   const { count } = useCart();
@@ -42,7 +41,7 @@ const Navbar = () => {
   return (
     <>
       {/* Main Navbar */}
-      <nav className="bg-gradient-to-r from-emerald-500 to-emerald-600 fixed top-0 left-0 w-full z-50 shadow-lg">
+      <nav className="bg-linear-to-r from-emerald-500 to-emerald-600 fixed top-0 left-0 w-full z-50 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo & Brand */}
@@ -91,7 +90,7 @@ const Navbar = () => {
                 {count > 0 && (
                   <span
                     key={count}
-                    className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-bold animate-in zoom-in duration-200"
+                    className="absolute -top-1 -right-1 min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-bold animate-in zoom-in duration-200"
                   >
                     {badgeLabel}
                   </span>
@@ -162,7 +161,7 @@ const Navbar = () => {
                 Cart
               </span>
               {count > 0 && (
-                <span className="min-w-[26px] h-6 px-2 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">
+                <span className="min-w-6.5 h-6 px-2 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">
                   {badgeLabel}
                 </span>
               )}
@@ -176,7 +175,7 @@ const Navbar = () => {
                     logout();
                     closeMobileMenu();
                   }}
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-red-100 hover:-translate-y-0.5"
+                  className="w-full flex items-center justify-center gap-2 bg-linear-to-r from-red-500 to-red-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-red-100 hover:-translate-y-0.5"
                 >
                   <LogOut size={20} />
                   <span>Logout</span>
@@ -187,7 +186,7 @@ const Navbar = () => {
                   className="block w-full"
                   onClick={closeMobileMenu}
                 >
-                  <button className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-emerald-100 hover:-translate-y-0.5">
+                  <button className="w-full flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-emerald-100 hover:-translate-y-0.5">
                     <LogIn size={20} />
                     <span>Login</span>
                   </button>

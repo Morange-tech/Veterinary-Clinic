@@ -19,23 +19,19 @@ export default function Pets() {
     try {
       setLoading(true);
       setError("");
+      
+      const data = await getPets();
 
-      const responseData = await getPets();
-
-      // 🟢 SÉCURITÉ DE STRUCTURE : On extrait proprement le tableau, qu'il soit dans .data ou direct
-      const cleanPets = Array.isArray(responseData?.data)
-        ? responseData.data
-        : (Array.isArray(responseData) ? responseData : []);
-
-      setPets(cleanPets);
-    } catch (err) {
-      console.error(err);
-      setError("Unable to load pets. Please try again.");
-      setPets([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+        // Vérification simple : si c'est un tableau, on l'utilise, sinon tableau vide
+        setPets(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error(err);
+        setError("Unable to load pets. Please try again.");
+        setPets([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
   const filteredPets = useMemo(() => {
     return pets.filter(
