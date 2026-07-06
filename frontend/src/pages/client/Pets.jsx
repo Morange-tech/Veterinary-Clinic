@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Search, PawPrint, Dog, Cat, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Plus, Search, Dog, Cat, ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { getPets } from "../../api/petApi";
+import EmptyState from "../../components/ui/EmptyState";
+import { SkeletonGrid } from "../../components/ui/Skeleton";
 
 export default function Pets() {
+  const navigate = useNavigate();
   const [pets, setPets] = useState([]);
   const [search, setSearch] = useState("");
 
@@ -87,25 +90,19 @@ export default function Pets() {
         )}
 
         {/* LOADING */}
-        {loading && (
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-            {[1, 2, 3].map((item) => (
-              <div key={`loading-card-${item}`} className="bg-white rounded-3xl h-96 animate-pulse" />
-            ))}
-          </div>
-        )}
+        {loading && <SkeletonGrid count={6} className="sm:grid-cols-2 xl:grid-cols-3" />}
 
         {/* EMPTY STATE */}
         {!loading && filteredPets.length === 0 && (
-          <div className="bg-white rounded-3xl p-14 text-center border border-slate-100 shadow-sm">
-            <PawPrint size={60} className="mx-auto text-slate-300" />
-            <h3 className="text-2xl font-bold mt-5">No Pets Found</h3>
-            <p className="text-slate-500 mt-2">Add your first pet to start booking appointments.</p>
-            <Link to="/pets/add" className="inline-flex items-center gap-2 mt-6 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl">
-              <Plus size={18} />
-              Add Pet
-            </Link>
-          </div>
+          <EmptyState
+            type="pet"
+            title="No pets found"
+            description="Add your first pet to start booking appointments and tracking their health."
+            primaryAction={{
+              label: "Add Pet",
+              onClick: () => navigate("/pets/add"),
+            }}
+          />
         )}
 
         {/* PET GRID */}

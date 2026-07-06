@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, Calendar, ShoppingBag, Package, Loader2 } from "lucide-react";
+import { Eye, Calendar, Package } from "lucide-react";
 
-import EmptyState from "../../../components/shop/EmptyState";
+import EmptyState from "../../../components/ui/EmptyState";
+import { SkeletonPage, SkeletonList } from "../../../components/ui/Skeleton";
 import StatusBadge from "../../../components/shop/StatusBadge";
 import { getOrders } from "../../../api/orderApi";
-import { useAuth } from "../../../auth/useAuth"; // ✅ Import de votre hook d'authentification personnalisé
+import { useAuth } from "../../../auth/useAuth";
+import Breadcrumbs from "../../../components/ui/Breadcrumbs";
+import Pagination from "../../../components/ui/Pagination";
+import PageMeta from "../../../components/seo/PageMeta";
 
 export default function Orders() {
   const navigate = useNavigate(); // ✅ FIXED: Importation et initialisation du hook de navigation
@@ -13,6 +17,11 @@ export default function Orders() {
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const pageSize = 5;
+
+  const totalPages = Math.ceil(orders.length / pageSize) || 1;
+  const paginatedOrders = orders.slice((page - 1) * pageSize, page * pageSize);
 
   useEffect(() => {
     // Si l'application charge encore la session utilisateur, on attend
@@ -38,12 +47,7 @@ export default function Orders() {
 
   // Écran d'attente pendant la vérification de session ou le chargement de l'API
   if (authLoading || loading) {
-    return (
-      <div className="max-w-7xl mx-auto px-6 py-12 flex flex-col justify-center items-center min-h-[50vh]">
-        <Loader2 size={40} className="text-emerald-600 animate-spin mb-4" />
-        <p className="text-slate-500 text-sm font-medium animate-pulse">Loading your order history...</p>
-      </div>
-    );
+    return <SkeletonPage statCount={0}><SkeletonList count={4} /></SkeletonPage>;
   }
 
   // État vide si l'utilisateur connecté n'a encore passé aucune commande
@@ -51,11 +55,13 @@ export default function Orders() {
     return (
       <div className="bg-slate-50 min-h-screen flex justify-center items-center px-6">
         <EmptyState
-          icon={ShoppingBag}
+          type="order"
           title="No orders yet"
           description="Your orders will appear here after checkout."
-          actionLabel="Visit shop"
-          onAction={() => navigate("/shop")}
+          primaryAction={{
+            label: "Visit shop",
+            onClick: () => navigate("/shop"),
+          }}
         />
       </div>
     );
@@ -63,7 +69,10 @@ export default function Orders() {
 
   return (
     <div className="bg-slate-50 min-h-screen">
+      <PageMeta title="My orders" description="View and track your orders." />
       <div className="max-w-7xl mx-auto px-6 py-12">
+        <Breadcrumbs items={[{ label: "Shop", href: "/shop" }, { label: "My orders" }]} />
+
         <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
           <div>
             <h1 className="text-4xl lg:text-5xl font-black text-slate-900">
@@ -79,10 +88,16 @@ export default function Orders() {
         </div>
 
         <div className="space-y-4">
-          {orders.map((order) => (
+          {paginatedOrders.map((order) => (
             <OrderRow key={order.id} order={order} />
           ))}
         </div>
+
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Stethoscope,
   ShoppingCart,
+  Package,
   LogOut,
   Info,
   Mail,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { useAuth } from "../../auth/AuthProvider";
+import { useAuth } from "../../auth/useAuth";
 import { useCart } from "../../context/CartContext";
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -24,7 +25,7 @@ const Navbar = () => {
   isAuthenticated ? { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard } : null,
   { label: "Services", href: "/services", icon: Stethoscope },
   { label: "Shop", href: "/shop", icon: ShoppingCart },
-  { label: "Orders", href: "/orders", icon: ShoppingCart },
+  { label: "Orders", href: "/orders", icon: Package },
   { label: "About", href: "/about", icon: Info },
   { label: "Contact", href: "/contact", icon: Mail },
 ].filter(Boolean);
@@ -206,7 +207,7 @@ const Navbar = () => {
       )}
 
       {/* Spacer to prevent content overlap with the fixed navbar */}
-      <div className="h-16 md:h-3" />
+      <div className="h-16 md:h-20" />
     </>
   );
 };

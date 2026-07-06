@@ -74,6 +74,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Clinic-only routes
 Route::middleware(['auth:sanctum', 'role:clinic'])->group(function () {
+    Route::get('/clinic/dashboard', [CenterController::class, 'clinicDashboard']);
     Route::get('/clinic/settings', [CenterController::class, 'clinicSettings']);
     Route::put('/clinic/settings', [CenterController::class, 'updateClinicSettings']);
     Route::put('/clinic/change-password', [AuthController::class, 'changePassword']);
@@ -99,6 +100,10 @@ Route::middleware(['auth:sanctum', 'role:clinic'])->group(function () {
     Route::post('/clinic/products', [ProductController::class, 'clinicStore']);
     Route::put('/clinic/products/{product}', [ProductController::class, 'clinicUpdate']);
     Route::delete('/clinic/products/{product}', [ProductController::class, 'clinicDestroy']);
+
+    Route::get('/clinic/orders', [OrderController::class, 'clinicIndex']);
+    Route::get('/clinic/orders/{order}', [OrderController::class, 'clinicShow']);
+    Route::patch('/clinic/orders/{order}/status', [OrderController::class, 'updateStatus']);
 });
 
 // Admin-only routes

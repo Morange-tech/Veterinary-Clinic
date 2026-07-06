@@ -1,109 +1,77 @@
 import apiClient from "../apiClient";
+import { buildImageUrl } from "../shopApi";
 
-//Get all orders
-/* export const getOrders = async () => {
-  const response = await apiClient.get(
-    "/orders"
-  );
+const unwrap = (res) => res?.data?.data ?? res?.data ?? res;
 
-  return response.data;
-}; */
-
-//Get single order
-export const getOrder = async (
-  id
-) => {
-  const response =
-    await apiClient.get(
-      `/orders/${id}`
-    );
-
-  return response.data;
-};
-
-/* 
-//Update order status
-export const updateOrderStatus =
-  async (id, status) => {
-    const response =
-      await apiClient.patch(
-        `/orders/${id}/status`,
-        { status }
-      );
-
-    return response.data;
-  };
-
-// Delete order
-export const deleteOrder =
-  async (id) => {
-    const response =
-      await apiClient.delete(
-        `/orders/${id}`
-      );
-
-    return response.data;
-  }; */
-
-  //MOCK version
-  export const getOrders =
-  async () => {
-    return [
-      {
-        id: 1,
-        order_code: "ORD-001",
-        total_amount: 25000,
-        status: "PENDING",
-        phone: "699112233",
-        delivery_address:
-          "Akwa, Douala",
-        created_at:
-          "2026-06-20",
-      },
-
-      {
-        id: 2,
-        order_code: "ORD-002",
-        total_amount: 42000,
-        status: "CANCELLED",
-        phone: "677445566",
-        delivery_address:
-          "Bonamoussadi",
-        created_at:
-          "2026-06-19",
-      },
-
-      {
-        id: 3,
-        order_code: "ORD-003",
-        total_amount: 15000,
-        status: "COMPLETED",
-        phone: "655998877",
-        delivery_address:
-          "Bali, Douala",
-        created_at:
-          "2026-06-18",
-      },
-    ];
-  };
-
-  export const updateOrderStatus = async (
-  id,
-  status
-) => {
-  console.log("Update order", id, status);
-
+export const normalizeOrderItem = (raw) => {
+  if (!raw) return null;
+  const image = raw.image || null;
+  const unitPrice = Number(raw.unit_price ?? raw.price ?? 0);
+  const quantity = Number(raw.quantity ?? 1);
   return {
-    success: true,
+    id: raw.id,
+    product_id: raw.product_id,
+    name: raw.name || null,
+    image,
+    image_url: buildImageUrl(image),
+    quantity,
+    unit_price: unitPrice,
+    line_total: Number(raw.line_total ?? unitPrice * quantity),
   };
 };
 
-export const deleteOrder = async (
-  id
-) => {
-  console.log("Delete order", id);
+export const normalizeOrder = (raw) => {
+  if (!raw) return null;
+  const items = (raw.items || []).map(normalizeOrderItem);
+  const subtotal =
+    raw.subtotal != null
+      ? Number(raw.subtotal)
+      : raw.total_amount != null && raw.delivery_fee != null
+      ? Number(raw.total_amount) - Number(raw.delivery_fee)
+      : items.reduce((s, i) => s + i.line_total, 0);
+  const delivery_fee = Number(raw.delivery_fee ?? 0);
+  const total =
+    raw.total != null
+      ? Number(raw.total)
+      : raw.total_amount != null
+      ? Number(raw.total_amount)
+      : Number((subtotal + delivery_fee).toFixed(2));
 
   return {
-    success: true,
+    id: raw.id,
+    order_code: raw.order_code || null,
+    status: (raw.status || "PENDING").toString().toUpperCase(),
+    total,
+    total_amount: total,
+    subtotal,
+    delivery_fee,
+    items,
+    items_count: raw.items_count ?? items.length,
+    customer: raw.customer || raw.owner_name || raw.customer_name || null,
+    customer_name: raw.customer_name || raw.customer || raw.owner_name || null,
+    phone: raw.phone || null,
+    address: raw.address || raw.delivery_address || null,
+    delivery_address: raw.delivery_address || raw.address || null,
+    notes: raw.notes || null,
+    payment_method: raw.payment_method || null,
+    created_at: raw.created_at || raw.date || null,
+    estimated_delivery: raw.estimated_delivery || null,
+    timeline: Array.isArray(raw.timeline) ? raw.timeline : [],
   };
+};
+
+export const getOrders = async (params = {}) => {
+  const response = await apiClient.get("/clinic/orders", { params });
+  const data = unwrap(response);
+  return (Array.isArray(data) ? data : []).map(normalizeOrder);
+};
+
+export const getOrder = async (id) => {
+  const response = await apiClient.get(`/clinic/orders/${id}`);
+  return normalizeOrder(unwrap(response));
+};
+
+export const updateOrderStatus = async (id, status) => {
+  const response = await apiClient.patch(`/clinic/orders/${id}/status`, { status });
+  return normalizeOrder(unwrap(response));
 };

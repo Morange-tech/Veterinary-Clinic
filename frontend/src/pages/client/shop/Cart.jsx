@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Trash2,
@@ -8,8 +9,9 @@ import {
   ArrowLeft,
 } from "lucide-react";
 
-import EmptyState from "../../../components/shop/EmptyState";
 import { useCart } from "../../../context/CartContext";
+import ConfirmDialog from "../../../components/ui/ConfirmDialog";
+import EmptyState from "../../../components/ui/EmptyState";
 
 const PLACEHOLDER = "https://placehold.co";
 const STORAGE_URL = (
@@ -24,6 +26,7 @@ const buildImageUrl = (image) => {
 
 export default function Cart() {
   const navigate = useNavigate();
+  const [showClearDialog, setShowClearDialog] = useState(false);
   const {
     items,
     loading,
@@ -52,11 +55,13 @@ export default function Cart() {
     return (
       <div className="bg-slate-50 min-h-screen flex justify-center items-center px-6">
         <EmptyState
-          icon={ShoppingBag}
+          type="cart"
           title="Your cart is empty"
-          description="Browse our pet shop and discover amazing products."
-          actionLabel="Continue shopping"
-          onAction={() => navigate("/shop")}
+          description="Browse our pet shop and discover amazing products for your pets."
+          primaryAction={{
+            label: "Continue shopping",
+            onClick: () => navigate("/shop"),
+          }}
         />
       </div>
     );
@@ -78,9 +83,7 @@ export default function Cart() {
             Shopping cart
           </h1>
           <button
-            onClick={() => {
-              if (window.confirm("Clear all items from your cart?")) clearAll();
-            }}
+            onClick={() => setShowClearDialog(true)}
             className="inline-flex items-center gap-2 text-red-600 hover:bg-red-50 px-4 py-2 rounded-xl font-semibold transition"
           >
             <Trash2 size={18} />
@@ -205,6 +208,20 @@ export default function Cart() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={showClearDialog}
+        title="Clear your cart?"
+        message="All items in your cart will be removed. This action cannot be undone."
+        confirmLabel="Clear cart"
+        cancelLabel="Keep shopping"
+        variant="danger"
+        onConfirm={() => {
+          setShowClearDialog(false);
+          clearAll();
+        }}
+        onCancel={() => setShowClearDialog(false)}
+      />
     </div>
   );
 }

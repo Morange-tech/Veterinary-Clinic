@@ -81,6 +81,41 @@ class OrderController extends Controller
         return response()->json(['status' => 'success', 'data' => $this->formatOrder($order->load('items.product'))]);
     }
 
+    public function clinicIndex(Request $request)
+    {
+        $query = Order::with(['items.product', 'user'])->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', strtolower($request->query('status')));
+        }
+
+        $orders = $query->get()->map(fn ($order) => array_merge(
+            $this->formatOrder($order),
+            ['customer_name' => $order->user?->full_name ?? $order->name ?? null]
+        ));
+
+        return response()->json(['data' => $orders]);
+    }
+
+    public function clinicShow(Order $order)
+    {
+        return response()->json(['data' => array_merge(
+            $this->formatOrder($order->load('items.product')),
+            ['customer_name' => $order->user?->full_name ?? $order->name ?? null]
+        )]);
+    }
+
+    public function updateStatus(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:pending,processing,completed,cancelled'],
+        ]);
+
+        $order->update(['status' => $validated['status']]);
+
+        return response()->json(['data' => $this->formatOrder($order->load('items.product'))]);
+    }
+
     private function formatOrder(Order $order): array
     {
         return [

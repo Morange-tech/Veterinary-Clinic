@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CalendarDays, Building2, PawPrint, Stethoscope, AlertCircle, CheckCircle, Clock3 } from "lucide-react";
 import { createAppointment } from "../../api/appointmentApi";
+import SuccessAnimation from "../ui/SuccessAnimation";
 
 const servicesList = [
   "Vaccination",
@@ -221,9 +222,12 @@ export default function PetForm({
       )}
 
       {success && (
-        <div className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 text-sm">
-          <CheckCircle size={18} className="shrink-0" />
-          <span>{success}</span>
+        <div className="flex flex-col items-center gap-3 bg-green-50 border border-green-200 text-green-700 rounded-xl p-6 text-sm animate-in fade-in slide-in-from-bottom-2">
+          <SuccessAnimation size={56} className="mb-1" />
+          <div className="flex items-center gap-2">
+            <CheckCircle size={18} className="shrink-0" />
+            <span className="font-medium">{success}</span>
+          </div>
         </div>
       )}
 

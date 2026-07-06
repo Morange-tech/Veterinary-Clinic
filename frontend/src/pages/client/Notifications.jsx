@@ -1,6 +1,8 @@
 import {Bell, Check, CheckCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getNotifications, markNotificationAsRead, markAllNotificationsAsRead } from "../../api/notificationApi";
+import EmptyState from "../../components/ui/EmptyState";
+import { SkeletonList } from "../../components/ui/Skeleton";
 
 export default function Notifications() {
   const [notifications, setNotifications] =
@@ -122,50 +124,17 @@ export default function Notifications() {
 
         {/* LOADING */}
 
-        {loading && (
-          <div className="space-y-4">
-            {[1, 2, 3, 4].map(
-              (item) => (
-                <div
-                  key={item}
-                  className="
-                    h-24
-                    bg-white
-                    rounded-2xl
-                    animate-pulse
-                  "
-                />
-              )
-            )}
-          </div>
-        )}
+        {loading && <SkeletonList count={4} />}
 
         {/* EMPTY */}
 
         {!loading &&
           notifications.length === 0 && (
-            <div
-              className="
-                bg-white
-                rounded-3xl
-                p-14
-                text-center
-                border
-              "
-            >
-              <Bell
-                size={60}
-                className="mx-auto text-slate-300"
-              />
-
-              <h3 className="text-2xl font-bold mt-4">
-                No Notifications
-              </h3>
-
-              <p className="text-slate-500 mt-2">
-                You're all caught up.
-              </p>
-            </div>
+            <EmptyState
+              type="notification"
+              title="No notifications"
+              description="You're all caught up. We'll alert you when something new happens."
+            />
           )}
 
         {/* LIST */}

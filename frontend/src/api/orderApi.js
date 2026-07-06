@@ -26,24 +26,32 @@ export const normalizeOrder = (raw) => {
   const subtotal =
     raw.subtotal != null
       ? Number(raw.subtotal)
+      : raw.total_amount != null && raw.delivery_fee != null
+      ? Number(raw.total_amount) - Number(raw.delivery_fee)
       : items.reduce((s, i) => s + i.line_total, 0);
   const delivery_fee = Number(raw.delivery_fee ?? 0);
   const total =
     raw.total != null
       ? Number(raw.total)
+      : raw.total_amount != null
+      ? Number(raw.total_amount)
       : Number((subtotal + delivery_fee).toFixed(2));
 
   return {
     id: raw.id,
+    order_code: raw.order_code || null,
     status: raw.status || "pending",
     total,
+    total_amount: total,
     subtotal,
     delivery_fee,
     items,
     items_count: raw.items_count ?? items.length,
-    customer: raw.customer || null,
+    customer: raw.customer || raw.customer_name || raw.owner_name || null,
+    customer_name: raw.customer_name || raw.customer || raw.owner_name || null,
     phone: raw.phone || null,
-    address: raw.address || null,
+    address: raw.address || raw.delivery_address || null,
+    delivery_address: raw.delivery_address || raw.address || null,
     notes: raw.notes || null,
     payment_method: raw.payment_method || null,
     created_at: raw.created_at || raw.date || null,

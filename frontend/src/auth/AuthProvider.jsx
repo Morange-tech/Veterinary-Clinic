@@ -1,16 +1,6 @@
-import { useState, useEffect, createContext, useContext } from 'react'
+import { useState, useEffect } from 'react'
 import apiClient from '../api/apiClient'
-
-const AuthContext = createContext()
-
-// 🟢 CORRECTION : "public" remplacé par "export" pour du vrai JavaScript
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
-}
+import { AuthContext } from './AuthContext'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -32,13 +22,27 @@ export function AuthProvider({ children }) {
     setLoading(false)
   }, [])
 
+  const unwrapAuth = (res) => res?.data?.data ?? res?.data ?? res;
+
+  const extractUser = (payload) => {
+    const user = payload?.user ?? payload;
+    return {
+      ...user,
+      fullName: user?.fullName ?? user?.name ?? user?.full_name ?? null,
+      name: user?.name ?? user?.fullName ?? user?.full_name ?? null,
+    };
+  };
+
   const login = async (credentials) => {
     setError(null)
     setLoading(true)
     try {
       const response = await apiClient.post('/auth/login', credentials)
-      const token = response.data.data.token
-      const userData = response.data.data.user
+      const payload = unwrapAuth(response);
+      const token = payload?.token;
+      const userData = extractUser(payload);
+
+      if (!token) throw new Error('No token received from server');
 
       localStorage.setItem('auth_token', token)
       localStorage.setItem('user', JSON.stringify(userData))
@@ -47,7 +51,7 @@ export function AuthProvider({ children }) {
       setUser(userData)
       return userData
     } catch (err) {
-      const message = err.response?.data?.message || 'Login failed'
+      const message = err.response?.data?.message || err.message || 'Login failed'
       setError(message)
       throw err
     } finally {
@@ -59,10 +63,19 @@ export function AuthProvider({ children }) {
     setError(null)
     setLoading(true)
     try {
-      console.log("Post send ")
-      const response = await apiClient.post('/auth/register', data)
-      const token = response.data.data.token
-      const userData = response.data.data.user
+      const payload = { ...data };
+      if (payload.fullName && !payload.name) {
+        payload.name = payload.fullName;
+      }
+      if (payload.name && !payload.fullName) {
+        payload.fullName = payload.name;
+      }
+      const response = await apiClient.post('/auth/register', payload)
+      const result = unwrapAuth(response);
+      const token = result?.token;
+      const userData = extractUser(result);
+
+      if (!token) throw new Error('No token received from server');
 
       localStorage.setItem('auth_token', token)
       localStorage.setItem('user', JSON.stringify(userData))
@@ -71,7 +84,7 @@ export function AuthProvider({ children }) {
       setUser(userData)
       return userData
     } catch (err) {
-      const message = err.response?.data?.message || 'Registration failed'
+      const message = err.response?.data?.message || err.message || 'Registration failed'
       setError(message)
       throw err
     } finally {
@@ -98,5 +111,3 @@ export function AuthProvider({ children }) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
-
-export { AuthContext }

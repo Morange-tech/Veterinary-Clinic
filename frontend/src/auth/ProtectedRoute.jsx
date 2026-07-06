@@ -1,6 +1,5 @@
 import { Navigate } from 'react-router-dom'
-// Comme ils sont dans le même dossier, l'importation relative s'écrit ainsi :
-import { useAuth } from './AuthProvider' 
+import { useAuth } from './useAuth'
 
 export default function ProtectedRoute({ children, requiredRole = null }) {
   const { isAuthenticated, user, loading } = useAuth()

@@ -15,12 +15,22 @@ import { useState, useEffect } from "react";
 
 import { getAppointments } from "../../api/appointmentApi";
 import { getNotifications } from "../../api/notificationApi";
+import EmptyState from "../../components/ui/EmptyState";
+import { Skeleton, SkeletonPage, SkeletonList } from "../../components/ui/Skeleton";
+import Breadcrumbs from "../../components/ui/Breadcrumbs";
+import Pagination from "../../components/ui/Pagination";
+import PageMeta from "../../components/seo/PageMeta";
 
 export default function Appointments() {
   const [appointments, setAppointments] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [upcoming, setUpcoming] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const pageSize = 5;
+
+  const totalPages = Math.ceil(appointments.length / pageSize) || 1;
+  const paginatedAppointments = appointments.slice((page - 1) * pageSize, page * pageSize);
 
   useEffect(() => {
     const loadAllDashboardData = async () => {
@@ -93,16 +103,21 @@ export default function Appointments() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-20">
-        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-      </div>
+      <SkeletonPage statCount={4}>
+        <div className="space-y-6">
+          <Skeleton className="h-48 rounded-3xl" />
+          <SkeletonList count={4} />
+        </div>
+      </SkeletonPage>
     );
   }
 
   return (
     <div className="bg-slate-50 min-h-screen">
+      <PageMeta title="My Appointments" description="Manage and track your veterinary appointments." />
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-10">
-        
+        <Breadcrumbs items={[{ label: "Appointments" }]} />
+
         {/* HEADER */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-10">
           <div>
@@ -159,13 +174,23 @@ export default function Appointments() {
             ))}
           </div>
           {notifications.length === 0 && (
-            <p className="text-slate-500 mt-2">No recent notifications.</p>
+            <EmptyState
+              type="notification"
+              compact
+              title="No recent notifications"
+              description="We'll notify you when your appointments are approved or updated."
+            />
           )}
         </div>
 
-        {/* HISTORY HISTORY TABLE */}
+        {/* HISTORY TABLE */}
         <div className="mt-10">
-          <AppointmentTable appointments={appointments} />
+          <AppointmentTable appointments={paginatedAppointments} />
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </div>
 
       </div>

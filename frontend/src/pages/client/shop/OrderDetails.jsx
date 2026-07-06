@@ -12,10 +12,14 @@ import {
   NotebookPen,
   ArrowLeft,
   Clock,
+  Home,
 } from "lucide-react";
 
 import StatusBadge from "../../../components/shop/StatusBadge";
 import { getOrder } from "../../../api/orderApi";
+import { SkeletonDetails } from "../../../components/ui/Skeleton";
+import Breadcrumbs from "../../../components/ui/Breadcrumbs";
+import PageMeta from "../../../components/seo/PageMeta";
 
 const PLACEHOLDER = "https://placehold.co/120x120?text=Pet";
 const STORAGE_URL = (
@@ -51,11 +55,7 @@ export default function OrderDetails() {
   }, [id]);
 
   if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto px-6 py-12 animate-pulse">
-        <div className="h-[500px] rounded-3xl bg-slate-200" />
-      </div>
-    );
+    return <SkeletonDetails />;
   }
 
   if (!order) {
@@ -99,18 +99,18 @@ export default function OrderDetails() {
   const hasCustomer = !!order.customer;
   const hasContact = !!(order.phone || order.address);
   const hasNotes = !!order.notes;
-  const hasTimeline = Array.isArray(order.timeline) && order.timeline.length > 0;
 
   return (
     <div className="bg-slate-50 min-h-screen">
+      <PageMeta title={`Order #${order.id}`} description="View your order details." />
       <div className="max-w-6xl mx-auto px-6 py-10">
-        <Link
-          to="/orders"
-          className="inline-flex items-center gap-2 text-slate-600 hover:text-emerald-700 font-medium mb-6"
-        >
-          <ArrowLeft size={18} />
-          Back to orders
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: "Shop", href: "/shop" },
+            { label: "My orders", href: "/orders" },
+            { label: `Order #${order.id}` },
+          ]}
+        />
 
         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
           <div className="flex justify-between items-center flex-wrap gap-6">
@@ -217,30 +217,13 @@ export default function OrderDetails() {
           </div>
         )}
 
-        {hasTimeline && (
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 mt-6">
-            <div className="flex items-center gap-3 mb-6">
-              <Clock className="text-emerald-600" size={22} />
-              <h2 className="font-bold text-2xl text-slate-900">Timeline</h2>
-            </div>
-            <ol className="relative border-l-2 border-emerald-200 ml-3 space-y-6">
-              {order.timeline.map((evt, idx) => (
-                <li key={idx} className="pl-6">
-                  <span className="absolute -left-[9px] w-4 h-4 rounded-full bg-emerald-600 ring-4 ring-emerald-100" />
-                  <p className="font-semibold text-slate-900 capitalize">
-                    {evt.status || evt.label || "Update"}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {evt.at ? new Date(evt.at).toLocaleString() : "—"}
-                  </p>
-                  {evt.note && (
-                    <p className="text-sm text-slate-600 mt-1">{evt.note}</p>
-                  )}
-                </li>
-              ))}
-            </ol>
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 mt-6">
+          <div className="flex items-center gap-3 mb-6">
+            <Clock className="text-emerald-600" size={22} />
+            <h2 className="font-bold text-2xl text-slate-900">Order status</h2>
           </div>
-        )}
+          <OrderStatusTimeline status={order.status} timeline={order.timeline} />
+        </div>
 
         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 mt-6">
           <div className="flex items-center gap-3 mb-6">
@@ -298,7 +281,8 @@ export default function OrderDetails() {
   );
 }
 
-function InfoRow({ icon: Icon, label, value }) {
+function InfoRow({ icon, label, value }) {
+  const Icon = icon;
   return (
     <div className="flex gap-4">
       <Icon className="text-emerald-600 flex-shrink-0 mt-0.5" size={22} />
@@ -331,6 +315,72 @@ function Row({ label, value, highlight, muted }) {
       >
         {value}
       </span>
+    </div>
+  );
+}
+
+function OrderStatusTimeline({ status, timeline }) {
+  const steps = [
+    { id: "pending", label: "Order placed", icon: CheckCircle },
+    { id: "processing", label: "Processing", icon: Package },
+    { id: "shipped", label: "Out for delivery", icon: Truck },
+    { id: "delivered", label: "Delivered", icon: Home },
+  ];
+
+  const statusIndex = (() => {
+    const s = (status || "pending").toLowerCase();
+    if (s === "delivered" || s === "completed") return 3;
+    if (s === "shipped" || s === "out for delivery" || s === "out_for_delivery") return 2;
+    if (s === "processing") return 1;
+    return 0;
+  })();
+
+  const events = Array.isArray(timeline) ? timeline : [];
+
+  return (
+    <div className="relative">
+      {steps.map((step, idx) => {
+        const Icon = step.icon;
+        const completed = idx <= statusIndex;
+        const active = idx === statusIndex;
+        return (
+          <div key={step.id} className="flex gap-4 relative">
+            {idx < steps.length - 1 && (
+              <div
+                className={`absolute left-5 top-10 bottom-0 w-0.5 ${
+                  completed ? "bg-emerald-500" : "bg-slate-200"
+                }`}
+              />
+            )}
+            <div
+              className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${
+                completed
+                  ? active
+                    ? "bg-emerald-600 border-emerald-600 text-white"
+                    : "bg-emerald-100 border-emerald-600 text-emerald-700"
+                  : "bg-white border-slate-300 text-slate-400"
+              }`}
+            >
+              <Icon size={18} />
+            </div>
+            <div className="pb-8 flex-1">
+              <p
+                className={`font-bold ${
+                  completed ? (active ? "text-emerald-700" : "text-emerald-600") : "text-slate-500"
+                }`}
+              >
+                {step.label}
+              </p>
+              <p className="text-sm text-slate-500">{active ? `Current status: ${status}` : "Pending"}</p>
+              {active && events.length > 0 && (
+                <p className="text-xs text-slate-400 mt-1">
+                  Updated {new Date(events[events.length - 1].at).toLocaleString()}
+                </p>
+              )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

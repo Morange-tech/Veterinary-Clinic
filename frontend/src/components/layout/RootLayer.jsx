@@ -7,7 +7,7 @@ const RootLayer = () => {
   return (
     <div>
         <Navbar />
-        <main className="pt-15 min-h-screen">
+        <main className="min-h-screen">
             <Outlet />
         </main>
         <Footer />

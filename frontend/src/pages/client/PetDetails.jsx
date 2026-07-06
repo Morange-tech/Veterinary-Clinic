@@ -14,15 +14,20 @@ import {
 } from "lucide-react";
 import { getPetById, deletePet } from "../../api/petApi";
 import { getAppointments } from "../../api/appointmentApi";
+import { useToast } from "../../components/ui/ToastProvider";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import { SkeletonDetails } from "../../components/ui/Skeleton";
 
 export default function PetDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { addToast } = useToast();
   
   const [pet, setPet] = useState(null);
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   useEffect(() => {
     const loadData = async () => {
@@ -55,22 +60,21 @@ export default function PetDetails() {
     loadData();
   }, [id]);
 
-  const handleDelete = async () => {
-    if (!window.confirm("Delete this pet?")) return;
+  const handleDelete = () => setShowDeleteDialog(true);
+
+  const confirmDelete = async () => {
+    setShowDeleteDialog(false);
     try {
       await deletePet(id);
+      addToast("Pet deleted successfully.", "success");
       navigate("/pets");
     } catch {
-      alert("Unable to delete pet.");
+      addToast("Unable to delete pet. Please try again.", "error");
     }
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex justify-center items-center">
-        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <SkeletonDetails />;
   }
 
   if (error) {
@@ -246,6 +250,17 @@ export default function PetDetails() {
         </div>
 
       </div>
+
+      <ConfirmDialog
+        open={showDeleteDialog}
+        title="Delete this pet?"
+        message={`Are you sure you want to remove ${pet?.name || "this pet"}? This action cannot be undone.`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setShowDeleteDialog(false)}
+      />
     </div>
   );
 }

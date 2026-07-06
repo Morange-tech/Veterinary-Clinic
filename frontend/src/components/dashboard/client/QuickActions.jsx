@@ -3,7 +3,6 @@ import {
   CalendarPlus,
   PawPrint,
   ShoppingBag,
-  Bell,
 } from "lucide-react";
 
 export default function QuickActions() {
@@ -12,41 +11,29 @@ export default function QuickActions() {
       title: "Book Appointment",
       icon: CalendarPlus,
       path: "/appointments/book",
-      color: "bg-green-500",
-    },
-    {
-      title: "My Pets",
-      icon: PawPrint,
-      path: "/pets",
-      color: "bg-blue-500",
+      color: "bg-emerald-500",
+      description: "Schedule a visit",
     },
     {
       title: "Shop",
       icon: ShoppingBag,
       path: "/shop",
-      color: "bg-purple-500",
+      color: "bg-violet-500",
+      description: "Browse products",
     },
     {
-      title: "Orders",
-      icon: Bell,
-      path: "/orders",
-      color: "bg-orange-500",
+      title: "Register Pet",
+      icon: PawPrint,
+      path: "/pets/add",
+      color: "bg-blue-500",
+      description: "Add a new pet",
     },
   ];
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 mb-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">
-          Quick Actions
-        </h2>
-
-        <span className="text-sm text-gray-500">
-          Shortcuts
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+    <div className="mb-8">
+      <h2 className="text-xl font-bold text-slate-900 mb-4">Quick Actions</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {actions.map((action) => {
           const Icon = action.icon;
 
@@ -54,23 +41,16 @@ export default function QuickActions() {
             <Link
               key={action.title}
               to={action.path}
-              className={`${action.color}
-                text-white
-                rounded-2xl
-                p-5
-                transition-all
-                duration-300
-                hover:scale-105
-                hover:shadow-lg`}
+              className={`${action.color} group text-white rounded-3xl p-5 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5`}
             >
-              <div className="flex flex-col items-center text-center">
-                <div className="bg-white/20 p-3 rounded-xl mb-3">
-                  <Icon size={28} />
+              <div className="flex items-center gap-4">
+                <div className="bg-white/20 p-3 rounded-2xl">
+                  <Icon size={26} />
                 </div>
-
-                <h3 className="font-semibold">
-                  {action.title}
-                </h3>
+                <div>
+                  <h3 className="font-bold">{action.title}</h3>
+                  <p className="text-white/80 text-sm mt-0.5">{action.description}</p>
+                </div>
               </div>
             </Link>
           );

@@ -4,12 +4,14 @@ import {
   Package,
   SlidersHorizontal,
   X,
-  ShoppingBag,
 } from "lucide-react";
 
 import ProductCard from "../../../components/shop/ProductCard";
 import ProductCardSkeleton from "../../../components/shop/ProductCardSkeleton";
-import EmptyState from "../../../components/shop/EmptyState";
+import EmptyState from "../../../components/ui/EmptyState";
+import Breadcrumbs from "../../../components/ui/Breadcrumbs";
+import Pagination from "../../../components/ui/Pagination";
+import PageMeta from "../../../components/seo/PageMeta";
 
 import { getProducts, getCategories } from "../../../api/shopApi";
 
@@ -17,7 +19,7 @@ const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
   { value: "price_asc", label: "Price: Low → High" },
   { value: "price_desc", label: "Price: High → Low" },
-  { value: "name_asc", label: "Alphabetical (A–Z)" },
+  { value: "name_asc", label: "Alphabetical (A-Z)" },
 ];
 
 export default function Shop() {
@@ -27,6 +29,12 @@ export default function Shop() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, selectedCategory, sort]);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +93,9 @@ export default function Shop() {
     return sorted;
   }, [products, search, selectedCategory, sort]);
 
+  const totalPages = Math.ceil(filteredProducts.length / pageSize) || 1;
+  const paginatedProducts = filteredProducts.slice((page - 1) * pageSize, page * pageSize);
+
   const resetFilters = () => {
     setSearch("");
     setSelectedCategory("all");
@@ -96,9 +107,11 @@ export default function Shop() {
 
   return (
     <div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
+      <PageMeta title="Pet Shop" description="Premium pet food, medicines, supplements and accessories." />
       <section className="bg-linear-to-r from-emerald-700 via-emerald-600 to-teal-600">
         <div className="max-w-7xl mx-auto px-6 py-16">
           <div className="max-w-3xl">
+            <Breadcrumbs items={[{ label: "Shop" }]} />
             <span className="inline-flex items-center gap-2 bg-white/15 text-white px-4 py-2 rounded-full backdrop-blur text-sm font-semibold">
               <Package size={16} />
               Premium Pet Products
@@ -215,18 +228,28 @@ export default function Shop() {
 
             {filteredProducts.length === 0 ? (
               <EmptyState
-                icon={ShoppingBag}
+                type="search"
                 title="No products found"
                 description="Try a different keyword, category, or reset your filters."
-                actionLabel={hasFilters ? "Reset filters" : undefined}
-                onAction={hasFilters ? resetFilters : undefined}
+                primaryAction={
+                  hasFilters
+                    ? { label: "Reset filters", onClick: resetFilters }
+                    : undefined
+                }
               />
             ) : (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
+              <>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                  {paginatedProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+                <Pagination
+                  currentPage={page}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
+              </>
             )}
           </>
         )}

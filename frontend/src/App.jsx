@@ -1,5 +1,6 @@
 import { RouterProvider, createBrowserRouter, Route, createRoutesFromElements } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
+import { ToastProvider } from './components/ui/ToastProvider'
 
 // Auth Pages
 import ClientLogin from './pages/auth/client/Login'
@@ -61,6 +62,7 @@ import Reviews from './pages/clinic/Reviews.jsx'
 // Error Pages
 import UnauthorizedPage from './pages/UnauthorizedPage'
 import NotFoundPage from './pages/NotFoundPage'
+import RouteError from './pages/RouteError'
 
 // Protected Route
 import ProtectedRoute from './auth/ProtectedRoute'
@@ -72,7 +74,7 @@ import FindVet from './pages/public/FindVet.jsx'
 function App() {
   const router = createBrowserRouter(
     createRoutesFromElements(
-      <Route>
+      <Route errorElement={<RouteError />}>
         {/* Auth Routes */}
         <Route path="/login" element={<ClientLogin />} />
         <Route path="/register" element={<ClientRegister />} />
@@ -368,7 +370,9 @@ function App() {
 
   return (
     <AuthProvider>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </AuthProvider>
   )
 }

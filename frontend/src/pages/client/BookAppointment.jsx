@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Building2, CalendarDays } from "lucide-react";
 import { useSearchParams, useLocation } from "react-router-dom";
+import { Skeleton, SkeletonCard } from "../../components/ui/Skeleton";
 import ClinicSelector from "../../components/appointments/ClinicSelector";
 import AppointmentDatePicker from "../../components/appointments/AppointmentDatePicker";
 import TimePeriodPicker from "../../components/appointments/TimePeriodPicker";
@@ -8,6 +9,8 @@ import AppointmentModal from "../../components/appointments/AppointmentModal";
 
 import { getCenters } from "../../api/centerApi";
 import { getAvailability } from "../../api/appointmentApi";
+import Breadcrumbs from "../../components/ui/Breadcrumbs";
+import PageMeta from "../../components/seo/PageMeta";
 
 const BookAppointment = () => {
   const location = useLocation();
@@ -89,8 +92,14 @@ const BookAppointment = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-white">
+      <PageMeta title="Book Appointment" description="Book a veterinary appointment for your pet." />
       <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
-        
+        <Breadcrumbs
+          items={[
+            { label: "Appointments", href: "/appointments" },
+            { label: "Book" },
+          ]}
+        />
         {/* HEADER */}
         <div className="mb-10">
           <h1 className="text-3xl md:text-5xl font-bold text-gray-900">
@@ -149,10 +158,7 @@ const BookAppointment = () => {
             {loading ? (
               <div className="grid md:grid-cols-2 gap-4">
                 {[1, 2, 3, 4].map((item) => (
-                  <div
-                    key={item}
-                    className="h-28 bg-gray-100 rounded-2xl animate-pulse"
-                  />
+                  <SkeletonCard key={item} lines={2} />
                 ))}
               </div>
             ) : (
@@ -182,7 +188,7 @@ const BookAppointment = () => {
 
                 {availabilityLoading ? (
                   <div className="flex justify-center py-20">
-                    <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                    <Skeleton className="w-12 h-12 rounded-full" />
                   </div>
                 ) : (
                   <AppointmentDatePicker

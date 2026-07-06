@@ -1,74 +1,93 @@
 import { useEffect, useState } from "react";
-import DashboardStats from "../../components/dashboard/client/DashboardStats";
-import QuickActions from "../../components/dashboard/client/QuickActions";
-import UpcomingAppointment from "../../components/dashboard/client/UpcomingAppointment";
-import RecentAppointments from "../../components/dashboard/client/RecentAppointments";
-import RecentNotifications from "../../components/dashboard/client/RecentNotifications";
+import { useAuth } from "../../auth/useAuth";
 import { getAppointments } from "../../api/appointmentApi";
+import { getPets } from "../../api/petApi";
+import { getOrders } from "../../api/orderApi";
+import { getNotifications } from "../../api/notificationApi";
+import SummaryCards from "../../components/dashboard/client/SummaryCards";
+import QuickActions from "../../components/dashboard/client/QuickActions";
+import RecentActivity from "../../components/dashboard/client/RecentActivity";
 
 export default function Dashboard() {
-  const [stats, setStats] = useState({
-    total: 0,
-    pending: 0,
-    approved: 0,
-    cancelled: 0
-  });
-  const [upcoming, setUpcoming] = useState(null);
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [appointments, setAppointments] = useState([]);
+  const [pets, setPets] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [upcoming, setUpcoming] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadDashboardData = async () => {
       try {
         setLoading(true);
-        const data = await getAppointments();
-        const appointmentsArray = Array.isArray(data) ? data : [];
+        const [appointmentsData, petsData, ordersData, notificationsData] = await Promise.all([
+          getAppointments().catch(() => []),
+          getPets().catch(() => []),
+          getOrders().catch(() => []),
+          getNotifications().catch(() => []),
+        ]);
 
-        // 1. Calculate general counters
-        setStats({
-          total: appointmentsArray.length,
-          pending: appointmentsArray.filter(a => a.status === "Pending").length,
-          approved: appointmentsArray.filter(a => a.status === "Approved").length,
-          cancelled: appointmentsArray.filter(a => a.status === "Cancelled").length,
-        });
-
-        // 2. 🟢 SECURE FRONTEND EXTRACTION: Isolate the soonest pending record
+        const appointmentsArray = Array.isArray(appointmentsData) ? appointmentsData : [];
         const pendingAppointments = appointmentsArray
-          .filter(a => a.status === "Pending")
+          .filter((a) => a.status === "Pending")
           .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
 
-        setUpcoming(pendingAppointments[0] || null);
-
+        if (!cancelled) {
+          setAppointments(appointmentsArray);
+          setPets(Array.isArray(petsData) ? petsData : []);
+          setOrders(Array.isArray(ordersData) ? ordersData : []);
+          setNotifications(Array.isArray(notificationsData) ? notificationsData : []);
+          setUpcoming(pendingAppointments[0] || null);
+        }
       } catch (error) {
-        console.error("Error loading dashboard metrics:", error);
+        console.error("Error loading dashboard data:", error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     loadDashboardData();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  const pendingOrders = orders.filter((o) =>
+    ["pending", "processing", "shipped"].includes((o.status || "").toLowerCase())
+  );
+
+  const unreadNotifications = notifications.filter((n) => !n.read).length;
+
   return (
-    <div className="bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 py-8 bg-slate-50">
-        
-        <DashboardStats 
-          total={stats.total}
-          pending={stats.pending}
-          approved={stats.approved}
-          cancelled={stats.cancelled}
+    <div className="bg-slate-50 min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-10">
+        <div className="mb-8">
+          <h1 className="text-3xl md:text-4xl font-black text-slate-900">
+            Welcome back{user?.fullName ? `, ${user.fullName}` : ""}
+          </h1>
+          <p className="text-slate-500 mt-2">
+            Here's everything you need to know today.
+          </p>
+        </div>
+
+        <SummaryCards
+          upcomingAppointment={upcoming}
+          petsCount={pets.length}
+          pendingOrdersCount={pendingOrders.length}
+          unreadNotificationsCount={unreadNotifications}
+          loading={loading}
         />
-        
+
         <QuickActions />
-        
-        {/* 3. 🟢 Pass down the calculated single record directly to your layout */}
-        <UpcomingAppointment 
-          appointment={upcoming} 
-          loading={loading} 
+
+        <RecentActivity
+          appointments={appointments}
+          orders={orders}
+          loading={loading}
         />
-        
-        <RecentAppointments />
-        <RecentNotifications />
       </div>
     </div>
   );

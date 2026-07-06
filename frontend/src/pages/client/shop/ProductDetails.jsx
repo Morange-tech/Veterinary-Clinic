@@ -15,6 +15,8 @@ import {
 import { getProduct } from "../../../api/shopApi";
 import { useCart } from "../../../context/CartContext";
 import { useToast } from "../../../context/ToastContext";
+import Breadcrumbs from "../../../components/ui/Breadcrumbs";
+import PageMeta from "../../../components/seo/PageMeta";
 
 const PLACEHOLDER = "https://placehold.co/700x700?text=Pet+Product";
 
@@ -68,7 +70,7 @@ export default function ProductDetails() {
       setTimeout(() => setJustAdded(false), 1800);
 
       toast.success(`Added ${quantity} × ${product.name} to cart`);
-    } catch (err) {
+    } catch {
       // CartContext already rolled back; surface the failure.
       toast.error("Could not add to cart. Please try again.");
     } finally {
@@ -132,15 +134,14 @@ export default function ProductDetails() {
 
   return (
     <div className="bg-slate-50 min-h-screen">
-      {/* BACK LINK */}
+      <PageMeta title={product.name} description={product.description} />
       <div className="max-w-7xl mx-auto px-6 py-8">
-        <Link
-          to="/shop"
-          className="inline-flex items-center gap-2 text-slate-600 hover:text-emerald-700 font-medium"
-        >
-          <ArrowLeft size={18} />
-          Continue shopping
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: "Shop", href: "/shop" },
+            { label: product.name },
+          ]}
+        />
       </div>
 
       <div className="max-w-7xl mx-auto px-6 pb-12">

@@ -6,7 +6,6 @@ import {
   ShoppingCart,
   AlertCircle,
   RefreshCw,
-  TrendingUp,
 } from "lucide-react";
 
 import StatsCard from "../../components/dashboard/clinic/StatsCard";
@@ -16,8 +15,7 @@ import RecentOrders from "../../components/dashboard/clinic/RecentOrders";
 import RecentReviews from "../../components/dashboard/clinic/RecentReviews";
 import DashboardLayout from "../../components/dashboard/clinic/DashboardLayout";
 import SkeletonLoader from "../../components/dashboard/clinic/SkeletonLoader";
-// import { Await } from "react-router-dom";
-// import { getDashboardStats } from "../../api/clinic/dashboardApi";
+import { getDashboardStats } from "../../api/clinic/dashboardApi";
 
 export default function Dashboard() {
   const [dashboard, setDashboard] = useState(null);
@@ -33,78 +31,8 @@ export default function Dashboard() {
     try {
       setLoading(true);
       setError(null);
-
-      // Simulated API call
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
-      const data = 
-      /* Await getDashboardStats  */
-      { 
-        todayAppointments: 12,
-        pendingAppointments: 4,
-        productCount: 35,
-        monthlyRevenue: 125000,
-
-        recentAppointments: [
-          {
-            id: 1,
-            petName: "Max",
-            ownerName: "John Doe",
-            status: "APPROVED",
-          },
-          {
-            id: 2,
-            petName: "Bella",
-            ownerName: "Sarah",
-            status: "PENDING",
-          },
-        ],
-
-        lowStockProducts: [
-          {
-            id: 1,
-            name: "Dog Vaccine",
-            stock: 2,
-          },
-          {
-            id: 2,
-            name: "Cat Vitamins",
-            stock: 4,
-          },
-        ],
-
-        recentOrders: [
-          {
-            id: 1,
-            orderNumber: "ORD-001",
-            total: 25000,
-            date: "Today",
-          },
-          {
-            id: 2,
-            orderNumber: "ORD-002",
-            total: 12000,
-            date: "Yesterday",
-          },
-        ],
-
-        recentReviews: [
-          {
-            id: 1,
-            rating: 5,
-            comment: "Excellent service",
-            author: "John Doe",
-          },
-          {
-            id: 2,
-            rating: 4,
-            comment: "Friendly staff",
-            author: "Sarah",
-          },
-        ],
-      };
-
-      setDashboard(data);
+      const data = await getDashboardStats();
+      setDashboard(data ?? null);
     } catch (err) {
       console.error(err);
       setError(err?.message || "Failed to load dashboard data");

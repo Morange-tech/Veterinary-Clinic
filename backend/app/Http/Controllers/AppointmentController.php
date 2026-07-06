@@ -76,13 +76,11 @@ class AppointmentController extends Controller
     {
         $query = $request->user()->appointments();
 
-        if ($request->has('status')) {
+        if ($request->filled('status')) {
             $query->where('status', $request->query('status'));
-        } else {
-            $query->where('status', '!=', 'Pending');
         }
 
-        return response()->json(['data' => AppointmentResource::collection($query->get())]);
+        return response()->json(['data' => AppointmentResource::collection($query->latest()->get())]);
     }
 
     public function upcoming(Request $request)

@@ -11,6 +11,8 @@ import ProductCard from "../../components/clinic/products/ProductCard";
 import ProductFormModal from "../../components/clinic/products/ProductFormModal";
 
 import { getProducts, createProduct, updateProduct, deleteProduct } from "../../api/clinic/productApi";
+import { useToast } from "../../components/ui/ToastProvider";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
 
 export default function ProductsManagement() {
   const [products, setProducts] = useState([]);
@@ -19,6 +21,8 @@ export default function ProductsManagement() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [category, setCategory] = useState("");
   const [stockFilter, setStockFilter] = useState("");
+  const [deleteId, setDeleteId] = useState(null);
+  const { addToast } = useToast();
 
   const loadProducts = async () => {
     const data = await getProducts();
@@ -92,12 +96,20 @@ export default function ProductsManagement() {
     };
 
     const handleDelete = async (id) => {
-      if (!window.confirm("Delete product?"))
-        return;
+      setDeleteId(id);
+    };
 
-      await deleteProduct(id);
-
-      loadProducts();
+    const confirmDelete = async () => {
+      if (!deleteId) return;
+      try {
+        await deleteProduct(deleteId);
+        addToast("Product deleted successfully.", "success");
+      } catch {
+        addToast("Unable to delete product. Please try again.", "error");
+      } finally {
+        setDeleteId(null);
+        loadProducts();
+      }
     };
 
   return (
@@ -160,6 +172,17 @@ export default function ProductsManagement() {
           setSelectedProduct(null);
         }}
         onSubmit={handleSave}
+      />
+
+      <ConfirmDialog
+        open={!!deleteId}
+        title="Delete product?"
+        message="This product will be permanently removed from your clinic inventory."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteId(null)}
       />
     </DashboardLayout>
   );

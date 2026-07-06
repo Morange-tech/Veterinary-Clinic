@@ -1,6 +1,8 @@
 export default function AppointmentStatusBadge({
   status,
 }) {
+  const key = String(status || "").toUpperCase();
+
   const styles = {
     PENDING: "bg-amber-50 text-amber-700",
     APPROVED: "bg-emerald-50 text-emerald-700",
@@ -18,10 +20,10 @@ export default function AppointmentStatusBadge({
   return (
     <span
       className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${
-        styles[status] || "bg-slate-100 text-slate-700"
+        styles[key] || "bg-slate-100 text-slate-700"
       }`}
     >
-      {labels[status] || status}
+      {labels[key] || status}
     </span>
   );
 }

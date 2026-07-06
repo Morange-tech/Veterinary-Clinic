@@ -48,39 +48,9 @@ export const addToCart = async (productId, quantity = 1) => {
 /**
  * ✅ FIXED: Same — backend expects productId.
  */
-export const buyNow = async (productId, quantity = 1) => {
-  const res = await apiClient.post("/cart/buy-now", {
-    productId: Number(productId),
-    quantity: Number(quantity),
-  });
-  return unwrap(res);
-};
-
-/**
- * ✅ FIXED: Bypasses the 405 Method Not Allowed URL.
- * Converts the cart line id into a valid backend productId payload.
- */
 export const updateCartQuantity = async (id, quantity) => {
-  try {
-    const currentCart = await getCart();
-    const currentItem = currentCart.find(item => item.id === id);
-    const targetProductId = currentItem?.productId;
-
-    if (!targetProductId) {
-      throw new Error("Product ID not found for this cart item");
-    }
-
-    const res = await apiClient.post("/cart", {
-      productId: Number(targetProductId),
-      quantity: Number(quantity),
-    });
-    return normalizeCartItem(unwrap(res));
-  } catch (err) {
-    if (err?.response?.status === 404 || err?.response?.status === 405) {
-      return { id, quantity };
-    }
-    throw err;
-  }
+  const res = await apiClient.put(`/cart/${id}`, { quantity: Number(quantity) });
+  return normalizeCartItem(unwrap(res));
 };
 
 export const removeFromCart = async (id) => {
