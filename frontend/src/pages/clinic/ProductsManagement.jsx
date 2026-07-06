@@ -10,7 +10,7 @@ import ProductCard from "../../components/clinic/products/ProductCard";
 
 import ProductFormModal from "../../components/clinic/products/ProductFormModal";
 
-import { getProducts, deleteProduct } from "../../api/clinic/productApi";
+import { getProducts, createProduct, updateProduct, deleteProduct } from "../../api/clinic/productApi";
 
 export default function ProductsManagement() {
   const [products, setProducts] = useState([]);
@@ -74,13 +74,11 @@ export default function ProductsManagement() {
   );
 
     const handleSave = async (productData) => {
-      console.log(productData);
-
-      // later
-      // if (selectedProduct)
-      //   await updateProduct(selectedProduct.id, productData);
-      // else
-      //   await createProduct(productData);
+      if (selectedProduct) {
+        await updateProduct(selectedProduct.id, productData);
+      } else {
+        await createProduct(productData);
+      }
 
       setModalOpen(false);
       setSelectedProduct(null);

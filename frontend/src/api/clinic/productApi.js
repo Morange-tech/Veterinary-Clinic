@@ -1,76 +1,23 @@
-const mockProducts = [
-  {
-    id: 1,
-    name: "Premium Dog Food",
-    category: "Nutrition",
-    price: 12000,
-    stock: 24,
-    image_url:
-      "https://placehold.co/600x400",
-    is_active: true,
-    description:
-      "High quality nutrition."
-  },
+import apiClient from "../apiClient";
 
-  {
-    id: 2,
-    name: "Cat Vitamins",
-    category: "Supplements",
-    price: 8500,
-    stock: 5,
-    image_url:
-      "https://placehold.co/600x400",
-    is_active: true,
-    description:
-      "Vitamin support for cats."
-  },
+const unwrap = (res) => res?.data?.data ?? res?.data ?? res;
 
-  {
-    id: 3,
-    name: "Anti Tick Spray",
-    category: "Medication",
-    price: 6500,
-    stock: 2,
-    image_url:
-      "https://placehold.co/600x400",
-    is_active: false,
-    description:
-      "External parasite treatment."
-  }
-];
-
-export const getProducts =
-async () => {
-  return mockProducts;
+export const getProducts = async () => {
+  const response = await apiClient.get("/clinic/products");
+  return unwrap(response);
 };
 
-export const createProduct =
-async (data) => {
-  console.log(
-    "CREATE PRODUCT",
-    data
-  );
-
-  return { success: true };
+export const createProduct = async (data) => {
+  const response = await apiClient.post("/clinic/products", data);
+  return unwrap(response);
 };
 
-export const updateProduct =
-async (id, data) => {
-  console.log(
-    "UPDATE PRODUCT",
-    id,
-    data
-  );
-
-  return { success: true };
+export const updateProduct = async (id, data) => {
+  const response = await apiClient.put(`/clinic/products/${id}`, data);
+  return unwrap(response);
 };
 
-export const deleteProduct =
-async (id) => {
-  console.log(
-    "DELETE PRODUCT",
-    id
-  );
-
-  return { success: true };
+export const deleteProduct = async (id) => {
+  const response = await apiClient.delete(`/clinic/products/${id}`);
+  return unwrap(response);
 };

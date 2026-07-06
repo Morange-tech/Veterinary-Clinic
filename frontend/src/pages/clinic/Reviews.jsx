@@ -6,7 +6,7 @@ import ReviewStats from "../../components/clinic/reviews/ReviewStats";
 
 import ReviewDetailsModal from "../../components/clinic/reviews/ReviewDetailsModal";
 
-import { getReviews } from "../../api/clinic/reviewApi";
+import { getReviews, hideReview, showReview } from "../../api/clinic/reviewApi";
 
 export default function Reviews() {
   const [reviews, setReviews] = useState([]);
@@ -14,17 +14,26 @@ export default function Reviews() {
   const [ratingFilter, setRatingFilter] = useState("");
   const [selectedReview, setSelectedReview] = useState(null);
 
+  const fetchReviews = async () => {
+    const data = await getReviews();
+    setReviews(data);
+  };
+
   useEffect(() => {
-    let cancelled = false;
-    const fetchReviews = async () => {
-      const data = await getReviews();
-      if (!cancelled) setReviews(data);
-    };
     fetchReviews();
-    return () => {
-      cancelled = true;
-    };
   }, []);
+
+  const handleHide = async (id) => {
+    await hideReview(id);
+    setSelectedReview(null);
+    await fetchReviews();
+  };
+
+  const handleShow = async (id) => {
+    await showReview(id);
+    setSelectedReview(null);
+    await fetchReviews();
+  };
 
   const filtered = reviews.filter((review) => {
     const matchesSearch =
@@ -164,8 +173,8 @@ export default function Reviews() {
         isOpen={!!selectedReview}
         review={selectedReview}
         onClose={() => setSelectedReview(null)}
-        onHide={(id) => console.log("Hide review", id)}
-        onShow={(id) => console.log("Show review", id)}
+        onHide={handleHide}
+        onShow={handleShow}
       />
     </DashboardLayout>
   );

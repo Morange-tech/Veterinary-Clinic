@@ -15,6 +15,11 @@ class Review extends Model
         'center_id',
         'rating',
         'comment',
+        'is_visible',
+    ];
+
+    protected $casts = [
+        'is_visible' => 'boolean',
     ];
 
     public function user(): BelongsTo

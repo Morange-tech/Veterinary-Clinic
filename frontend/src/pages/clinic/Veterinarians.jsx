@@ -8,7 +8,12 @@ import VeterinarianFilters from "../../components/clinic/veterinarians/Veterinar
 
 import VeterinarianCard from "../../components/clinic/veterinarians/VeterinarianCard";
 
-import { getVeterinarians, } from "../../api/clinic/veterinarianApi";
+import {
+  getVeterinarians,
+  createVeterinarian,
+  updateVeterinarian,
+  deleteVeterinarian,
+} from "../../api/clinic/veterinarianApi";
 import VeterinarianFormModal from "../../components/clinic/veterinarians/VeterinarianFormModal";
 
 export default function Veterinarians() {
@@ -18,22 +23,19 @@ export default function Veterinarians() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedVet, setSelectedVet] = useState(null);
 
+  const fetchVeterinarians = async () => {
+    try {
+      const data = await getVeterinarians();
+      setVets(data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let cancelled = false;
-    const fetchVeterinarians = async () => {
-      try {
-        const data = await getVeterinarians();
-        if (!cancelled) setVets(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
     fetchVeterinarians();
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   const filtered =
@@ -61,18 +63,33 @@ export default function Veterinarians() {
       </div>
     );
   }
-const handleCreate =
-(data) => {
-  console.log(data);
-
-  setIsModalOpen(false);
+const handleCreate = async (data) => {
+  try {
+    if (selectedVet) {
+      await updateVeterinarian(selectedVet.id, data);
+    } else {
+      await createVeterinarian(data);
+    }
+    setIsModalOpen(false);
+    await fetchVeterinarians();
+  } catch (error) {
+    console.error(error);
+  }
 };
 
-const handleEdit =
-(vet) => {
+const handleEdit = (vet) => {
   setSelectedVet(vet);
 
   setIsModalOpen(true);
+};
+
+const handleDelete = async (id) => {
+  try {
+    await deleteVeterinarian(id);
+    await fetchVeterinarians();
+  } catch (error) {
+    console.error(error);
+  }
 };
 
   return (
@@ -112,7 +129,7 @@ const handleEdit =
                 key={vet.id}
                 veterinarian={vet}
                 onEdit={handleEdit}
-                onDelete={() => {}}
+                onDelete={handleDelete}
               />
             ))
           )}

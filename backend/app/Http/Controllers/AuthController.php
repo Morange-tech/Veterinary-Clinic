@@ -84,6 +84,62 @@ class AuthController extends Controller
         return response()->json(['data' => ['message' => 'Reset link sent.']]);
     }
 
+    public function profile(Request $request)
+    {
+        return response()->json(['data' => $this->formatProfile($request->user())]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['sometimes', 'string', 'max:255'],
+            'email' => ['sometimes', 'string', 'email', 'max:255', 'unique:users,email,'.$request->user()->id],
+            'profile_image_url' => ['nullable', 'string', 'max:2048'],
+        ]);
+
+        if (array_key_exists('name', $validated)) {
+            $validated['full_name'] = $validated['name'];
+            unset($validated['name']);
+        }
+
+        $user = $request->user();
+        $user->fill($validated);
+        $user->save();
+
+        return response()->json(['data' => $this->formatProfile($user)]);
+    }
+
+    public function changePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'currentPassword' => ['required', 'string'],
+            'newPassword' => ['required', Rules\Password::min(8)],
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($validated['currentPassword'], $user->password)) {
+            return response()->json([
+                'message' => 'The current password is incorrect.',
+                'errors' => ['currentPassword' => ['The current password is incorrect.']],
+            ], 422);
+        }
+
+        $user->forceFill(['password' => Hash::make($validated['newPassword'])])->save();
+
+        return response()->json(['data' => ['message' => 'Password updated successfully.']]);
+    }
+
+    private function formatProfile(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->full_name,
+            'email' => $user->email,
+            'profile_image_url' => $user->profile_image_url,
+        ];
+    }
+
     public function resetPassword(Request $request)
     {
         $validated = $request->validate([
