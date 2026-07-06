@@ -159,7 +159,33 @@ class AppointmentController extends Controller
             'status' => ['required', 'in:Pending,Approved,Cancelled,Completed'],
         ]);
 
-        $appointment->update(['status' => $validated['status']]);
+        return response()->json(['data' => $this->applyStatus($appointment, $validated['status'])]);
+    }
+
+    public function approve(Request $request, Appointment $appointment)
+    {
+        $this->authorizeClinicAppointment($request, $appointment);
+
+        return response()->json(['data' => $this->applyStatus($appointment, 'Approved')]);
+    }
+
+    public function cancel(Request $request, Appointment $appointment)
+    {
+        $this->authorizeClinicAppointment($request, $appointment);
+
+        return response()->json(['data' => $this->applyStatus($appointment, 'Cancelled')]);
+    }
+
+    public function complete(Request $request, Appointment $appointment)
+    {
+        $this->authorizeClinicAppointment($request, $appointment);
+
+        return response()->json(['data' => $this->applyStatus($appointment, 'Completed')]);
+    }
+
+    private function applyStatus(Appointment $appointment, string $status): AppointmentResource
+    {
+        $appointment->update(['status' => $status]);
 
         $messages = [
             'Approved' => ['title' => 'Appointment Confirmed', 'message' => "Your appointment on {$appointment->appointment_date->format('Y-m-d')} at {$appointment->center->name} is confirmed."],
@@ -167,15 +193,15 @@ class AppointmentController extends Controller
             'Completed' => ['title' => 'Visit Completed', 'message' => "Your visit on {$appointment->appointment_date->format('Y-m-d')} is marked as completed. Thank you!"],
         ];
 
-        if (isset($messages[$validated['status']])) {
+        if (isset($messages[$status])) {
             Notification::create([
                 'user_id' => $appointment->user_id,
-                'title' => $messages[$validated['status']]['title'],
-                'message' => $messages[$validated['status']]['message'],
+                'title' => $messages[$status]['title'],
+                'message' => $messages[$status]['message'],
             ]);
         }
 
-        return response()->json(['data' => new AppointmentResource($appointment)]);
+        return new AppointmentResource($appointment);
     }
 
     private function authorizeClinicAppointment(Request $request, Appointment $appointment): void

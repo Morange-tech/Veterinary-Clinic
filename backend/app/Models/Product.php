@@ -17,6 +17,11 @@ class Product extends Model
         'price',
         'stock',
         'image',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     public function category(): BelongsTo

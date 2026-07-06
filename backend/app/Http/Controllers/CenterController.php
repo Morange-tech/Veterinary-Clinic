@@ -52,6 +52,15 @@ class CenterController extends Controller
             'email' => ['sometimes', 'string', 'email', 'max:255'],
             'phone' => ['sometimes', 'string', 'max:255'],
             'city' => ['sometimes', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'logo_url' => ['nullable', 'string', 'max:2048'],
+            'opening_time' => ['sometimes', 'string'],
+            'closing_time' => ['sometimes', 'string'],
+            'appointment_duration' => ['sometimes', 'integer', 'min:5'],
+            'notify_appointments' => ['sometimes', 'boolean'],
+            'notify_orders' => ['sometimes', 'boolean'],
+            'notify_reviews' => ['sometimes', 'boolean'],
+            'notify_low_stock' => ['sometimes', 'boolean'],
         ]);
 
         if (array_key_exists('phone', $validated) && ! array_key_exists('contact', $validated)) {
@@ -86,7 +95,16 @@ class CenterController extends Controller
             'contact' => $center->contact,
             'email' => $center->email,
             'phone' => $center->contact,
-            'city' => null,
+            'city' => $center->city,
+            'description' => $center->description,
+            'logo_url' => $center->logo_url,
+            'opening_time' => $center->opening_time,
+            'closing_time' => $center->closing_time,
+            'appointment_duration' => $center->appointment_duration,
+            'notify_appointments' => $center->notify_appointments,
+            'notify_orders' => $center->notify_orders,
+            'notify_reviews' => $center->notify_reviews,
+            'notify_low_stock' => $center->notify_low_stock,
         ];
     }
 }

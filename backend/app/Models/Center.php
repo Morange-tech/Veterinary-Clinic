@@ -17,6 +17,23 @@ class Center extends Model
         'contact',
         'email',
         'user_id',
+        'description',
+        'city',
+        'logo_url',
+        'opening_time',
+        'closing_time',
+        'appointment_duration',
+        'notify_appointments',
+        'notify_orders',
+        'notify_reviews',
+        'notify_low_stock',
+    ];
+
+    protected $casts = [
+        'notify_appointments' => 'boolean',
+        'notify_orders' => 'boolean',
+        'notify_reviews' => 'boolean',
+        'notify_low_stock' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -32,5 +49,10 @@ class Center extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function veterinarians(): HasMany
+    {
+        return $this->hasMany(Veterinarian::class);
     }
 }
