@@ -1,16 +1,28 @@
+import { useState, useEffect } from "react"; // 1. Ajout de useState et useEffect
 import { Link } from "react-router-dom";
 import { Eye, ShoppingCart } from "lucide-react";
 
 import { useCart } from "../../context/CartContext";
-import { useToast } from "../../context/ToastContext"; // ✅ Ajout du gestionnaire de toasts
+import { useToast } from "../../context/ToastContext";
 
-const PLACEHOLDER = "https://placehold.co";
+// 2. Définition ou import de l'image de remplacement par défaut
+const PLACEHOLDER = "https://placeholder.com"; 
 
 export default function ProductCard({ product, compact = false }) {
   const { addItem } = useCart();
-  const toast = useToast(); // ✅ Déclaration du hook de notification
+  const toast = useToast();
 
-  const imageUrl = product.image_url || PLACEHOLDER;
+  // Extraction sécurisée de l'image depuis l'objet product
+  const imageUrl = product.image_url || product.image_url; 
+
+  // Initialisation de l'état avec la valeur actuelle
+  const [imgSrc, setImgSrc] = useState(imageUrl || PLACEHOLDER);
+
+  // 3. Synchronise l'image si l'objet product change après le premier rendu
+  useEffect(() => {
+    setImgSrc(imageUrl || PLACEHOLDER);
+  }, [imageUrl]);
+
   const outOfStock = Number(product.stock) <= 0;
   const categoryName = product.category?.name || null;
 
@@ -21,7 +33,7 @@ export default function ProductCard({ product, compact = false }) {
     
     try {
       await addItem(product, 1);
-      toast.success(`${product.name} added to cart!`); // ✅ Message de succès dynamique
+      toast.success(`${product.name} added to cart!`);
     } catch (err) {
       toast.error("Could not add item to cart. Please try again.");
     }
@@ -32,31 +44,41 @@ export default function ProductCard({ product, compact = false }) {
       to={`/shop/products/${product.id}`}
       className="group block bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
     >
-      <div className="relative bg-slate-50 aspect-square overflow-hidden">
+      {/* Conteneur Image ajusté (Retrait du doublon de classe 'group') */}
+      <div className="relative bg-slate-100 aspect-square overflow-hidden">
         <img
-          src={imageUrl}
+          src={imgSrc}
           alt={product.name}
           loading="lazy"
+          width="500"
+          height="500"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           onError={(e) => {
-            e.currentTarget.src = PLACEHOLDER;
+            e.currentTarget.onerror = null; 
+            setImgSrc(PLACEHOLDER);
           }}
         />
-        {outOfStock && (
-          <span className="absolute top-3 left-3 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full">
-            Out of stock
-          </span>
-        )}
-        {!outOfStock && product.stock <= 5 && (
-          <span className="absolute top-3 left-3 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-            Only {product.stock} left
-          </span>
-        )}
-        {categoryName && (
-          <span className="absolute top-3 right-3 bg-white/90 backdrop-blur text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full">
-            {categoryName}
-          </span>
-        )}
+        
+        {/* Conteneur des Badges pour éviter les chevauchements */}
+        <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
+          <div className="flex flex-col gap-1">
+            {outOfStock && (
+              <span className="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm">
+                Out of stock
+              </span>
+            )}
+            {!outOfStock && product.stock <= 5 && (
+              <span className="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm">
+                Only {product.stock} left
+              </span>
+            )}
+          </div>
+          {categoryName && (
+            <span className="bg-white/90 backdrop-blur text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full truncate shadow-sm max-w-[140px]" title={categoryName}>
+              {categoryName}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="p-5">
@@ -84,14 +106,14 @@ export default function ProductCard({ product, compact = false }) {
         </div>
 
         <div className="grid grid-cols-2 gap-2 mt-5">
-          <span className="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-semibold text-sm transition">
+          <span className="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-semibold text-sm transition—all">
             <Eye size={16} />
             View
           </span>
           <button
             onClick={handleAdd}
             disabled={outOfStock}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm transition ${
+            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm transition-all ${
               outOfStock
                 ? "bg-slate-200 text-slate-400 cursor-not-allowed"
                 : "bg-emerald-600 hover:bg-emerald-700 text-white"
