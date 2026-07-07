@@ -72,6 +72,14 @@ export const getAppointments = async (status = null) => {
   const response = await apiClient.get("/appointments", { params });
   return normalizeList(unwrap(response));
 };
+export const getAppointmentsByPet = async (petId) => {
+  const response = await apiClient.get(`/pets/${petId}/appointments`);
+  const data = unwrap(response); // Cleans up the nested .data wrapper
+  
+  // Loops through the array and normalizes every single appointment object
+  return (Array.isArray(data) ? data : []).map(normalizeAppointment);
+};
+
 
 export const getUpcomingAppointment = async () => {
   const response = await apiClient.get("/appointments/upcoming");

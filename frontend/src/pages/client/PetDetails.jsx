@@ -13,7 +13,7 @@ import {
   Clock
 } from "lucide-react";
 import { getPetById, deletePet } from "../../api/petApi";
-import { getAppointments } from "../../api/appointmentApi";
+import { getAppointmentsByPet } from "../../api/appointmentApi";
 import { useToast } from "../../components/ui/ToastProvider";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { SkeletonDetails } from "../../components/ui/Skeleton";
@@ -30,35 +30,29 @@ export default function PetDetails() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        setLoading(true);
-        setError("");
-        
-        // 1. Récupération des détails du profil de l'animal
-        const petData = await getPetById(id);
-        setPet(petData);
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      
+      // 1. Récupération des détails du profil de l'animal
+      const petData = await getPetById(id);
+      setPet(petData);
 
-        // 2. FETCH APPOINTMENTS : Récupération et filtrage STRICT par identifiant unique
-        const allAppointments = await getAppointments();
-        const cleanAppointments = Array.isArray(allAppointments) ? allAppointments : [];
-        
-        // 🟢 UX RECOMMENDATION ROBUSTE : Le filtrage se fait uniquement par clé étrangère d'identification
-        const petAppointments = cleanAppointments.filter(
-          (appt) => String(appt.pet_id || appt.petId) === String(id)
-        );
-        setAppointments(petAppointments);
+      // 2. Fetch specific pet appointments directly from the new backend route
+      const petAppointments = await getAppointmentsByPet(id);
+      setAppointments(Array.isArray(petAppointments) ? petAppointments : []);
 
-      } catch (err) {
-        console.error(err);
-        setError("Unable to load pet information.");
-      } finally {
-        setLoading(false);
-      }
-    };
+    } catch (err) {
+      console.error(err);
+      setError("Unable to load pet information.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    loadData();
-  }, [id]);
+  loadData();
+}, [id]);
 
   const handleDelete = () => setShowDeleteDialog(true);
 
@@ -127,11 +121,12 @@ export default function PetDetails() {
         <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden mb-8">
           <div className="grid lg:grid-cols-3">
             
-            <div className="h-80 lg:h-full min-h-[320px] bg-slate-100">
+            <div className="h-80 lg:h-auto min-h-80 bg-slate-100 overflow-hidden">
               <img 
-                src={pet.imageUrl || pet.image || "/images/pet-placeholder.jpg"} 
+                src={pet.image || "/images/pet-placeholder.jpg"} 
                 alt={pet.name} 
                 className="w-full h-full object-cover" 
+                style={{ imageRendering: '-webkit-optimize-contrast' }} 
               />
             </div>
 
@@ -194,6 +189,7 @@ export default function PetDetails() {
             </div>
           </div>
         </div>
+
 
         {/* SECURE HISTORICAL TRACKER TABLE */}        {/* SECURE HISTORICAL TRACKER TABLE */}
         <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">

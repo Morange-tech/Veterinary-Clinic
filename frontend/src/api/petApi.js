@@ -11,9 +11,28 @@ export const normalizePetCategory = (raw) => {
   };
 };
 
+const STORAGE_URL = import.meta.env.VITE_STORAGE_URL;;
+
 export const normalizePet = (raw) => {
   if (!raw) return null;
-  const image = raw.image || raw.image_url || null;
+  
+  const rawImage = raw.image || raw.image_url || null;
+
+let finalImageUrl = "/images/pet-placeholder.jpg";
+
+if (rawImage) {
+    if (/^https?:\/\//.test(rawImage)) {
+        finalImageUrl = rawImage;
+    } else {
+        const cleanPath = rawImage
+            .replace(/^public\//, "")
+            .replace(/^storage\//, "")
+            .replace(/^\/+/, "");
+
+        finalImageUrl = `${STORAGE_URL}/${cleanPath}`;
+    }
+}
+
   return {
     id: raw.id,
     name: raw.name || "Unnamed pet",
@@ -25,9 +44,10 @@ export const normalizePet = (raw) => {
     color: raw.color || null,
     category: raw.category ? normalizePetCategory(raw.category) : null,
     category_id: raw.category_id || raw.category?.id || null,
-    image,
-    image_url: image,
-    medicalNotes: raw.medicalNotes || raw.medical_notes || null,
+    
+    // 🟢 This will now correctly evaluate to: http://127.0.0/pets/BfziTOx7krxKn5gWQgAOHLCBwC5OsF3of1ebAD0t.jpg
+    image: finalImageUrl, 
+    notes: raw.notes || null, 
     created_at: raw.created_at || null,
     updated_at: raw.updated_at || null,
   };
@@ -68,4 +88,4 @@ export const updatePet = async (id, formDataPayload) => {
 export const deletePet = async (id) => {
   const response = await apiClient.delete(`/pets/${id}`);
   return unwrap(response);
-};
+  };

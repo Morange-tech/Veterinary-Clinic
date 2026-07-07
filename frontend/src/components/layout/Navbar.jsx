@@ -30,8 +30,9 @@ const Navbar = () => {
   { label: "Contact", href: "/contact", icon: Mail },
 ].filter(Boolean);
 
-  // ✅ FIX: context exposes `count`, not `cart`.
-  const { count } = useCart();
+    // 🟢 Extraction de itemCount et renommage local en count
+  const { itemCount } = useCart();
+  const count = itemCount || 0; 
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);

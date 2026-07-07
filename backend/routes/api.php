@@ -46,6 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pets', [PetController::class, 'index']);
     Route::get('/pets/{pet}', [PetController::class, 'show']);
     Route::post('/pets', [PetController::class, 'store']);
+    Route::get('/pets/{pet}/appointments', [AppointmentController::class, 'petAppointments']);
     Route::match(['put', 'post'], '/pets/{pet}', [PetController::class, 'update']);
     Route::delete('/pets/{pet}', [PetController::class, 'destroy']);
 

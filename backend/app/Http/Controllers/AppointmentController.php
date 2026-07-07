@@ -6,6 +6,7 @@ use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
 use App\Models\Center;
 use App\Models\Notification;
+use App\Models\Pet; // Added to fetch profile data when pet_id is provided
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -36,28 +37,38 @@ class AppointmentController extends Controller
 
     public function store(Request $request)
     {
+        // 1. Made pet details optional if pet_id exists using required_without
         $validated = $request->validate([
             'centerId' => ['required', 'exists:centers,id'],
             'pet_id' => ['nullable', 'exists:pets,id'],
             'appointmentDate' => ['required', 'date'],
             'PrefferedPeriod' => ['required', 'in:morning,afternoon'],
-            'petType' => ['required', 'string'],
-            'breed' => ['required', 'string'],
-            'age' => ['required', 'integer', 'min:0'],
-            'weight' => ['required', 'numeric'],
+            'petType' => ['required_without:pet_id', 'nullable', 'string'],
+            'breed' => ['required_without:pet_id', 'nullable', 'string'],
+            'age' => ['required_without:pet_id', 'nullable', 'integer', 'min:0'],
+            'weight' => ['required_without:pet_id', 'nullable', 'numeric'],
             'services' => ['required', 'array'],
             'notes' => ['nullable', 'string'],
         ]);
+
+        // 2. Fetch existing pet details automatically if a pet_id is sent
+        $pet = null;
+        if (!empty($validated['pet_id'])) {
+            $pet = Pet::find($validated['pet_id']);
+        }
 
         $appointment = $request->user()->appointments()->create([
             'center_id' => $validated['centerId'],
             'pet_id' => $validated['pet_id'] ?? null,
             'appointment_date' => $validated['appointmentDate'],
             'preferred_period' => $validated['PrefferedPeriod'],
-            'pet_type' => $validated['petType'],
-            'breed' => $validated['breed'],
-            'age' => $validated['age'],
-            'weight' => $validated['weight'],
+            
+            // 3. Fallback to the saved pet profile data if frontend left them null
+            'pet_type' => $validated['petType'] ?? $pet?->type ?? $pet?->pet_type,
+            'breed' => $validated['breed'] ?? $pet?->breed,
+            'age' => $validated['age'] ?? $pet?->age,
+            'weight' => $validated['weight'] ?? $pet?->weight,
+            
             'services' => $validated['services'],
             'notes' => $validated['notes'] ?? null,
             'status' => 'Pending',
@@ -179,6 +190,15 @@ class AppointmentController extends Controller
         $this->authorizeClinicAppointment($request, $appointment);
 
         return response()->json(['data' => $this->applyStatus($appointment, 'Completed')]);
+    }
+    public function petAppointments(\App\Models\Pet $pet)
+    {
+        // Fetches all appointments linked directly to this pet ID
+        $appointments = \App\Models\Appointment::where('pet_id', $pet->id)
+            ->latest()
+            ->get();
+
+        return response()->json(['data' => AppointmentResource::collection($appointments)]);
     }
 
     private function applyStatus(Appointment $appointment, string $status): AppointmentResource

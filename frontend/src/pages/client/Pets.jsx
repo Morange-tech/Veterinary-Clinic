@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Search, Dog, Cat, ArrowRight } from "lucide-react";
+import { Plus, Search, Dog, Cat, ArrowRight, PawPrint } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { getPets } from "../../api/petApi";

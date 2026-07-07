@@ -76,32 +76,35 @@ export default function EditPet() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      setSaving(true);
-      setError("");
+  e.preventDefault();
+  try {
+    setSaving(true);
+    setError("");
 
-      const d = new FormData();
-      d.append("_method", "PUT");
+    const d = new FormData();
+    d.append("_method", "PUT"); // Tells Laravel to treat this POST request as a PUT request
 
-      Object.keys(formData).forEach((k) => {
-        if (k !== "age" && k !== "weight") {
-          d.append(k, formData[k]);
-        }
-      });
+    // Append every value explicitly to guarantee alignment
+    d.append("name", formData.name);
+    d.append("type", formData.type); // Change to "species" or "pet_type" if your backend requires it
+    d.append("breed", formData.breed || "");
+    d.append("gender", formData.gender || "");
+    d.append("color", formData.color || "");
+    d.append("notes", formData.notes || ""); // Explicitly appends your text notes column
 
-      if (formData.age !== "") d.append("age", Number(formData.age));
-      if (formData.weight !== "") d.append("weight", Number(formData.weight));
-      if (imageFile) d.append("image", imageFile);
+    if (formData.age !== "") d.append("age", Number(formData.age));
+    if (formData.weight !== "") d.append("weight", Number(formData.weight));
+    if (imageFile) d.append("image", imageFile);
 
-      await updatePet(id, d);
-      navigate(`/pets/${id}`);
-    } catch (err) {
-      setError(err.response?.data?.message || err.message || "Unable to update pet.");
-    } finally {
-      setSaving(false);
-    }
-  };
+    await updatePet(id, d);
+    navigate(`/pets/${id}`);
+  } catch (err) {
+    setError(err.response?.data?.message || err.message || "Unable to update pet.");
+  } finally {
+    setSaving(false);
+  }
+};
+
 
   if (loading) {
     return (

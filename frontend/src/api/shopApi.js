@@ -2,15 +2,21 @@
 import apiClient from "./apiClient";
 
 const STORAGE_URL = (
-  import.meta.env.VITE_STORAGE_URL || "http://127.0.0.1:8000/storage/"
+  import.meta.env.VITE_STORAGE_URL
 ).replace(/\/+$/, "");
 
 export const buildImageUrl = (image) => {
-  if (!image) return null;
-  if (typeof image !== "string") return null;
+  if (!image) return "/images/pet-placeholder.jpg"; 
+  if (typeof image !== "string") return "/images/pet-placeholder.jpg";
   if (image.startsWith("http://") || image.startsWith("https://")) return image;
   if (image.startsWith("/")) return image;
-  return `${STORAGE_URL}/${image}`;
+  
+  // 🟢 FUTURE-PROOF LOGIC:
+  // If the path already has "products/", use it directly. 
+  // If it's just a raw filename (like your current mock data), automatically insert "products/".
+  const cleanPath = image.startsWith("products/") ? image : `products/${image}`;
+  
+  return `${STORAGE_URL}/${cleanPath}`;
 };
 
 export const normalizeProduct = (raw) => {
