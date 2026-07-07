@@ -3,12 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Services\Payments\PaymentGatewayInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {
     private const DELIVERY_FEE = 2500;
+
+    public function __construct(private PaymentGatewayInterface $gateway)
+    {
+    }
 
     public function store(Request $request)
     {
@@ -17,7 +25,39 @@ class OrderController extends Controller
             'phone' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
+            'payment_method' => ['required', 'in:mobile,card'],
+            'payment_phone' => ['nullable', 'string', 'max:32'],
+            'payment_provider' => ['nullable', 'in:mtn,orange'],
+            'transaction_reference' => ['required', 'string'],
+            'payment_meta' => ['nullable', 'array'],
         ]);
+
+        $payment = Payment::where('transaction_reference', $validated['transaction_reference'])
+            ->where('user_id', $request->user()->id)
+            ->first();
+
+        if (! $payment) {
+            return response()->json(['message' => 'Invalid transaction reference.'], 422);
+        }
+
+        if ($payment->isConsumed()) {
+            return response()->json(['message' => 'This transaction has already been used for another order.'], 422);
+        }
+
+        if ($payment->status === 'pending') {
+            $result = $this->gateway->checkStatus($payment);
+            $payment->status = $result['status'];
+            $payment->payment_date = $result['payment_date'] ?? $payment->payment_date;
+            $payment->save();
+        }
+
+        if ($payment->status !== 'successful') {
+            $message = $payment->status === 'pending'
+                ? 'Payment has not been confirmed yet.'
+                : 'Payment was not successful.';
+
+            return response()->json(['message' => $message], 422);
+        }
 
         $cartItems = $request->user()->cartItems()->with('product')->get();
 
@@ -33,34 +73,73 @@ class OrderController extends Controller
             }
         }
 
-        $order = DB::transaction(function () use ($request, $validated, $cartItems) {
-            $subtotal = $cartItems->sum(fn ($item) => $item->product->price * $item->quantity);
-            $deliveryFee = self::DELIVERY_FEE;
+        $expectedTotal = $cartItems->sum(fn ($item) => $item->product->price * $item->quantity) + self::DELIVERY_FEE;
 
-            $order = $request->user()->orders()->create([
-                'name' => $validated['name'],
-                'phone' => $validated['phone'],
-                'address' => $validated['address'],
-                'notes' => $validated['notes'] ?? null,
-                'status' => 'pending',
-                'subtotal' => $subtotal,
-                'delivery_fee' => $deliveryFee,
-                'total' => $subtotal + $deliveryFee,
-            ]);
+        if (abs($expectedTotal - (float) $payment->amount) > 0.01) {
+            return response()->json(['message' => 'Payment amount does not match the order total.'], 422);
+        }
 
-            foreach ($cartItems as $item) {
-                $order->items()->create([
-                    'product_id' => $item->product_id,
-                    'quantity' => $item->quantity,
-                    'unit_price' => $item->product->price,
+        try {
+            $order = DB::transaction(function () use ($request, $validated, $cartItems, $payment) {
+                $productIds = $cartItems->pluck('product_id');
+                $lockedProducts = Product::whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
+
+                foreach ($cartItems as $item) {
+                    $product = $lockedProducts->get($item->product_id);
+                    if (! $product || $product->stock < $item->quantity) {
+                        throw new \RuntimeException('Maximum available stock reached for '.($product->name ?? 'this product').'.');
+                    }
+                }
+
+                $subtotal = $cartItems->sum(fn ($item) => $lockedProducts[$item->product_id]->price * $item->quantity);
+                $deliveryFee = self::DELIVERY_FEE;
+
+                do {
+                    $orderCode = 'ORD-'.strtoupper(Str::random(8));
+                } while (Order::where('order_code', $orderCode)->exists());
+
+                $order = $request->user()->orders()->create([
+                    'order_code' => $orderCode,
+                    'name' => $validated['name'],
+                    'phone' => $validated['phone'],
+                    'address' => $validated['address'],
+                    'notes' => $validated['notes'] ?? null,
+                    'status' => 'pending',
+                    'subtotal' => $subtotal,
+                    'delivery_fee' => $deliveryFee,
+                    'total' => $subtotal + $deliveryFee,
+                    'payment_method' => $validated['payment_method'],
+                    'payment_provider' => $validated['payment_provider'] ?? $payment->payment_provider,
+                    'payment_phone' => $validated['payment_phone'] ?? $payment->payment_phone,
+                    'transaction_reference' => $payment->transaction_reference,
+                    'payment_status' => 'paid',
+                    'payment_date' => $payment->payment_date ?? now(),
+                    'payment_meta' => array_filter([
+                        'card_last4' => $payment->card_last4,
+                        'payment_request' => $validated['payment_meta']['payment_request'] ?? null,
+                    ]),
                 ]);
 
-                $item->product->decrement('stock', $item->quantity);
-                $item->delete();
-            }
+                foreach ($cartItems as $item) {
+                    $product = $lockedProducts[$item->product_id];
 
-            return $order;
-        });
+                    $order->items()->create([
+                        'product_id' => $item->product_id,
+                        'quantity' => $item->quantity,
+                        'unit_price' => $product->price,
+                    ]);
+
+                    $product->decrement('stock', $item->quantity);
+                    $item->delete();
+                }
+
+                $payment->update(['order_id' => $order->id]);
+
+                return $order;
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
 
         return response()->json(['status' => 'success', 'data' => $this->formatOrder($order->load('items.product'))], 201);
     }
@@ -120,6 +199,7 @@ class OrderController extends Controller
     {
         return [
             'id' => $order->id,
+            'order_code' => $order->order_code,
             'status' => $order->status,
             'subtotal' => $order->subtotal,
             'delivery_fee' => $order->delivery_fee,
@@ -127,6 +207,13 @@ class OrderController extends Controller
             'phone' => $order->phone,
             'address' => $order->address,
             'notes' => $order->notes,
+            'payment_method' => $order->payment_method,
+            'payment_provider' => $order->payment_provider,
+            'payment_phone' => $order->payment_phone,
+            'transaction_reference' => $order->transaction_reference,
+            'payment_status' => $order->payment_status,
+            'payment_date' => $order->payment_date,
+            'payment_meta' => $order->payment_meta,
             'created_at' => $order->created_at,
             'items' => $order->items->map(function ($item) {
                 return [
