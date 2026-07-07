@@ -25,7 +25,7 @@ export default function ProductDetails() {
   const navigate = useNavigate();
 
   // Cart context gives us optimistic add with rollback + badge updates.
-  const { addItem } = useCart();
+  const { addItem, items: cartItems } = useCart();
   const toast = useToast();
 
   const [product, setProduct] = useState(null);
@@ -56,11 +56,17 @@ export default function ProductDetails() {
     };
   }, [id]);
 
-  const outOfStock = !product || Number(product.stock) <= 0;
-  const maxQty = product ? Number(product.stock) : 1;
+  const productId = product ? String(product.id ?? product.productId) : null;
+  const cartItem = cartItems.find((item) => String(item.productId) === productId);
+  const inCartQty = cartItem?.quantity ?? 0;
+  const availableStock = product ? Math.max(Number(product.stock ?? 0) - inCartQty, 0) : 0;
+  const outOfStock = !product || availableStock <= 0;
+  const maxQty = Math.max(availableStock, 1);
 
   const handleAddToCart = async () => {
-    if (!product || outOfStock) return;
+    if (!product || outOfStock) {
+      return;
+    }
     try {
       setAdding(true);
       await addItem(product, quantity);
@@ -83,7 +89,7 @@ export default function ProductDetails() {
     try {
       setAdding(true);
       await addItem(product, quantity);
-      navigate("/checkout");
+      navigate("/checkout?step=delivery");
     } catch {
       toast.error("Could not start checkout. Please try again.");
     } finally {
@@ -95,7 +101,7 @@ export default function ProductDetails() {
     return (
       <div className="max-w-7xl mx-auto px-6 py-14 animate-pulse">
         <div className="grid lg:grid-cols-2 gap-12">
-          <div className="h-[550px] rounded-3xl bg-slate-200" />
+          <div className="h-137.5 rounded-3xl bg-slate-200" />
           <div className="space-y-5">
             <div className="h-12 bg-slate-200 rounded-xl w-1/3" />
             <div className="h-10 bg-slate-200 rounded-xl w-3/4" />
@@ -183,17 +189,11 @@ export default function ProductDetails() {
                 }`}
               >
                 {outOfStock
-                  ? "Out of stock"
-                  : `${product.stock} in stock`}
+                      ? "No stock available"
+                      : `${availableStock} item${availableStock === 1 ? "" : "s"} available`}
+
               </span>
-
-              {product.rating != null && (
-                <span className="px-4 py-2 rounded-full bg-amber-50 text-amber-700 font-semibold text-sm">
-                  ★ {Number(product.rating).toFixed(1)}
-                </span>
-              )}
             </div>
-
             <p className="text-slate-600 leading-8 mt-8">
               {product.description}
             </p>
@@ -294,13 +294,20 @@ export default function ProductDetails() {
                     </button>
                   </div>
 
-                  <span className="text-sm text-slate-500">
-                    Subtotal:{" "}
-                    <span className="font-bold text-emerald-600">
-                      FCFA{" "}
-                      {(Number(product.price) * quantity).toLocaleString()}
+                  <div>
+                    <span className="text-sm text-slate-500 block">
+                      Subtotal:{" "}
+                      <span className="font-bold text-emerald-600">
+                        FCFA{" "}
+                        {(Number(product.price) * quantity).toLocaleString()}
+                      </span>
                     </span>
-                  </span>
+                    {inCartQty > 0 && (
+                      <span className="text-sm text-slate-500 mt-2 block">
+                        Already in cart: <span className="font-semibold text-slate-900">{inCartQty}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -367,9 +374,10 @@ export default function ProductDetails() {
 function buildImageUrl(image) {
   if (!image) return PLACEHOLDER;
   if (image.startsWith("http://") || image.startsWith("https://")) return image;
-  const base =
-    import.meta.env.VITE_STORAGE_URL || "http://127.0.0.1:8000/storage/";
-  return `${base}${image}`;
+
+  const base = (import.meta.env.VITE_STORAGE_URL || "http://127.0.0.1:8000/storage").replace(/\/$/, "");
+
+  return `${base}/${image.replace(/^\/+/, "")}`;
 }
 
 function categoryLabel(product, categories) {

@@ -43,7 +43,7 @@ class CartController extends Controller
         $item = $request->user()->cartItems()->where('product_id', $validated['productId'])->first();
 
         if ($item) {
-            $item->update(['quantity' => $validated['quantity']]);
+            $item->update(['quantity' => $item->quantity + $validated['quantity']]);
         } else {
             $item = $request->user()->cartItems()->create([
                 'product_id' => $validated['productId'],
@@ -64,7 +64,7 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        $cartItem->update(['quantity' => $validated['quantity']]);
+         $cartItem->update(['quantity' => $cartItem->quantity + $validated['quantity']]);
 
         return response()->json(['status' => 'success', 'data' => $cartItem]);
     }

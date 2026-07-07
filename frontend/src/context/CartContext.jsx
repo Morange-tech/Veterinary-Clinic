@@ -12,7 +12,7 @@ import { useToast } from "./ToastContext";
 
 const CartContext = createContext(null);
 
-const DELIVERY_FEE = 2500; // Calqué sur les frais de livraison de la base de données.
+const DELIVERY_FEE = 1000; // Calqué sur les frais de livraison de la base de données.
 
 export const CartProvider = ({ children }) => {
   const toast = useToast();
@@ -48,19 +48,39 @@ export const CartProvider = ({ children }) => {
 
   // ---- Mutations Optimistes (Mise à jour immédiate de l'UI) --------------
 
+  const normalizeProductId = (productOrId) => {
+    const rawId = typeof productOrId === "object"
+      ? productOrId.productId ?? productOrId.id
+      : productOrId;
+    return rawId != null ? String(rawId) : null;
+  };
+
   const addItem = useCallback(
     async (product, quantity = 1) => {
-      const productId = product.id ?? product.productId;
-      if (!productId) return;
+      const productId = normalizeProductId(product);
+      if (!productId || quantity < 1) return;
 
       const prev = items;
-      const existing = prev.find((i) => i.productId === productId);
+      const existing = prev.find((i) => normalizeProductId(i.productId) === productId);
+      const stock = Number(product.stock ?? existing?.stock ?? 0);
+      const currentQty = existing?.quantity ?? 0;
+      const nextQty = currentQty + quantity;
+      const remaining = Math.max(stock - currentQty, 0);
+
+      if (stock <= 0 || nextQty > stock) {
+        toast.error(
+          remaining > 0
+            ? `Only ${remaining} item${remaining === 1 ? "" : "s"} remaining in stock.`
+            : "This product is out of stock."
+        );
+        return;
+      }
 
       let next;
       if (existing) {
         next = prev.map((i) =>
-          i.productId === productId
-            ? { ...i, quantity: i.quantity + quantity }
+          normalizeProductId(i.productId) === productId
+            ? { ...i, quantity: currentQty + quantity }
             : i
         );
       } else {
@@ -73,7 +93,7 @@ export const CartProvider = ({ children }) => {
             price: Number(product.price),
             image: product.image,
             image_url: product.image_url,
-            stock: product.stock ?? 0,
+            stock,
             quantity,
           },
         ];
@@ -88,26 +108,7 @@ export const CartProvider = ({ children }) => {
         throw err;
       }
     },
-    [items, refresh]
-  );
-
-  const updateQuantity = useCallback(
-    async (id, quantity) => {
-      if (quantity < 1) return;
-      const prev = items;
-      setItems((curr) =>
-        curr.map((i) => (i.id === id ? { ...i, quantity } : i))
-      );
-      try {
-        await cartApi.updateCartQuantity(id, quantity);
-        toast.success("Cart updated");
-      } catch (err) {
-        setItems(prev);
-        toast.error("Could not update quantity");
-        throw err;
-      }
-    },
-    [items, toast]
+    [items, refresh, toast]
   );
 
   // ✅ Placé ici pour éviter l'erreur ReferenceError
@@ -125,6 +126,37 @@ export const CartProvider = ({ children }) => {
       }
     },
     [items, toast]
+  );
+
+  const updateQuantity = useCallback(
+    async (id, quantity) => {
+      const prev = items;
+      const item = prev.find((i) => i.id === id);
+      if (!item) return;
+      if (quantity < 1) {
+        return removeItem(id);
+      }
+      const stock = Number(item.stock ?? Infinity);
+      if (quantity > stock) {
+        toast.error(
+          `Only ${stock} item${stock === 1 ? "" : "s"} available in stock.`
+        );
+        return;
+      }
+
+      setItems((curr) =>
+        curr.map((i) => (i.id === id ? { ...i, quantity } : i))
+      );
+      try {
+        await cartApi.updateCartQuantity(id, quantity);
+        toast.success("Cart updated");
+      } catch (err) {
+        setItems(prev);
+        toast.error("Could not update quantity");
+        throw err;
+      }
+    },
+    [items, removeItem, toast]
   );
 
   const decrementQuantity = useCallback(
@@ -157,7 +189,7 @@ export const CartProvider = ({ children }) => {
     (sum, i) => sum + Number(i.price) * Number(i.quantity),
     0
   );
-  const delivery = items.length > 0 ? DELIVERY_FEE : 0;
+  const delivery = subtotal > 0 ? DELIVERY_FEE : 0;
   const total = subtotal + delivery;
 
   const value = useMemo(

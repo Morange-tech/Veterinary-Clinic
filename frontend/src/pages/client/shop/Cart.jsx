@@ -15,7 +15,7 @@ import EmptyState from "../../../components/ui/EmptyState";
 
 const PLACEHOLDER = "https://placehold.co";
 const STORAGE_URL = (
-  import.meta.env.VITE_STORAGE_URL || "http://127.0.0"
+  import.meta.env.VITE_STORAGE_URL
 ).replace(/\/+$/, "");
 
 const buildImageUrl = (image) => {
@@ -161,7 +161,7 @@ export default function Cart() {
 
                     {Number.isFinite(stockCap) && item.quantity >= stockCap && (
                       <p className="text-xs text-amber-600 mt-2">
-                        Maximum available stock reached.
+                        Stock limit reached — only {stockCap} item{stockCap === 1 ? "" : "s"} available.
                       </p>
                     )}
                   </div>
@@ -185,7 +185,7 @@ export default function Cart() {
                 <span className="font-semibold">FCFA {subtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-slate-700">
-                <span>Delivery</span>
+                <span>Standard Delivery</span>
                 <span className="font-semibold">FCFA {delivery.toLocaleString()}</span>
               </div>
               <hr className="border-slate-200" />
@@ -196,7 +196,7 @@ export default function Cart() {
                 </span>
               </div>
               <button
-                onClick={() => navigate("/checkout")}
+                onClick={() => navigate("/checkout?step=delivery")}
                 className="w-full flex justify-center items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-5 rounded-2xl font-bold text-lg transition"
               >
                 Proceed to checkout <ArrowRight size={20} />

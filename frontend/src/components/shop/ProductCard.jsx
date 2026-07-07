@@ -9,8 +9,14 @@ import { useToast } from "../../context/ToastContext";
 const PLACEHOLDER = "https://placeholder.com"; 
 
 export default function ProductCard({ product, compact = false }) {
-  const { addItem } = useCart();
+  const { addItem, items: cartItems } = useCart();
   const toast = useToast();
+
+  const productId = product.id ?? product.productId;
+  const cartItem = cartItems.find((item) => String(item.productId) === String(productId));
+  const inCartQty = cartItem?.quantity ?? 0;
+  const availableStock = Math.max(Number(product.stock ?? 0) - inCartQty, 0);
+  const isFullyInCart = availableStock <= 0;
 
   // Extraction sécurisée de l'image depuis l'objet product
   const imageUrl = product.image_url || product.image_url; 
@@ -25,12 +31,19 @@ export default function ProductCard({ product, compact = false }) {
 
   const outOfStock = Number(product.stock) <= 0;
   const categoryName = product.category?.name || null;
+  const canAdd = !outOfStock && !isFullyInCart;
+  const remainingText = isFullyInCart
+    ? "No more stock available for this product."
+    : `Only ${availableStock} item${availableStock === 1 ? "" : "s"} remaining in stock.`;
 
   const handleAdd = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (outOfStock) return;
-    
+    if (!canAdd) {
+      toast.error(remainingText);
+      return;
+    }
+
     try {
       await addItem(product, 1);
       toast.success(`${product.name} added to cart!`);
@@ -104,6 +117,11 @@ export default function ProductCard({ product, compact = false }) {
             </div>
           )}
         </div>
+        {inCartQty > 0 && (
+          <p className="text-xs text-slate-500 mt-3">
+            In cart: <span className="font-semibold text-slate-900">{inCartQty}</span>
+          </p>
+        )}
 
         <div className="grid grid-cols-2 gap-2 mt-5">
           <span className="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl font-semibold text-sm transition—all">
@@ -112,15 +130,15 @@ export default function ProductCard({ product, compact = false }) {
           </span>
           <button
             onClick={handleAdd}
-            disabled={outOfStock}
+            disabled={!canAdd}
             className={`flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm transition-all ${
-              outOfStock
+              !canAdd
                 ? "bg-slate-200 text-slate-400 cursor-not-allowed"
                 : "bg-emerald-600 hover:bg-emerald-700 text-white"
             }`}
           >
             <ShoppingCart size={16} />
-            Add
+            {inCartQty > 0 ? "Add more" : "Add"}
           </button>
         </div>
       </div>
